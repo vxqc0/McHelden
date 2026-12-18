@@ -3,707 +3,667 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>vxqc0 — Dashboard</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>vxqc0 Hub — Glass Discord</title>
   <style>
     :root {
       --accent: #38BDF8;
-      --accent-glow: rgba(56, 189, 248, 0.28);
-      --glass-bg: rgba(18, 22, 30, 0.56);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-blur: 18px;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
+      --glow: rgba(56, 189, 248, 0.28);
+      --blur: 18px;
       --scale: 1;
-      --mouse-x: 50%;
-      --mouse-y: 50%;
-      --spotlight-opacity: 1;
+      --mx: 50%;
+      --my: 50%;
+      --spot: 1;
+      --bg: #07090d;
+      --panel: rgba(16, 20, 29, 0.62);
+      --panel-2: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
       background:
-        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.12), transparent 40%),
-        radial-gradient(circle at 82% 80%, rgba(153, 252, 0, 0.08), transparent 42%),
-        #07090D;
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(153, 252, 0, 0.09), transparent 42%),
+        var(--bg);
       color: var(--text);
-      overflow-x: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 28px;
-      font-size: calc(16px * var(--scale));
+      font-size: calc(15px * var(--scale));
+      overflow: hidden;
     }
 
-    /* Maus-Licht (Spotlight) */
     .spotlight {
       position: fixed;
       inset: 0;
       pointer-events: none;
+      opacity: var(--spot);
+      background: radial-gradient(560px circle at var(--mx) var(--my), var(--glow), transparent 68%);
       z-index: 0;
-      opacity: var(--spotlight-opacity);
-      transition: opacity 0.25s ease;
-      background: radial-gradient(
-        520px circle at var(--mouse-x) var(--mouse-y),
-        var(--accent-glow),
-        transparent 68%
-      );
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
-    /* Glas-Karten */
     .glass {
-      position: relative;
-      z-index: 1;
-      background: var(--glass-bg);
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border: 1px solid var(--glass-border);
-      border-radius: 26px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      background: var(--panel);
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+      border: 1px solid var(--border);
     }
 
-    /* Login / Passwort-Gate */
+    /* Gate */
+    .gate {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
     .gate-card {
       width: 100%;
-      max-width: 480px;
-      padding: 42px 36px;
+      max-width: 440px;
+      padding: 36px;
+      border-radius: 24px;
       text-align: center;
     }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      margin-bottom: 18px;
-    }
+    .gate-card h1 { font-size: 2rem; margin-bottom: 8px; }
+    .gate-card p { color: var(--muted); margin-bottom: 20px; }
 
-    h1 {
-      font-size: 2.2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      font-weight: 650;
-      margin-bottom: 16px;
-    }
-
-    p.sub {
-      color: var(--muted);
-      line-height: 1.5;
-      margin-bottom: 26px;
+    input, select {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(6, 8, 12, 0.65);
+      color: var(--text);
       font-size: 1rem;
+      outline: none;
     }
 
-    /* Haupt-App */
-    .app-wrap {
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 13px;
+      padding: 11px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-2);
+      transition: 0.15s ease;
+    }
+
+    button:hover { filter: brightness(1.1); }
+    .primary { background: var(--accent); color: #06080c; box-shadow: 0 8px 24px var(--glow); }
+    .danger { background: rgba(244, 63, 94, 0.22); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+    .active-btn { border-color: var(--accent); background: rgba(255, 255, 255, 0.12); }
+
+    /* App Layout */
+    .app {
       position: relative;
       z-index: 1;
-      width: 100%;
-      max-width: 980px;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 76px 260px 1fr 300px;
+    }
+
+    .servers {
+      padding: 16px 12px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      align-items: center;
+      gap: 12px;
+      border-right: 1px solid var(--border);
+    }
+
+    .srv {
+      width: 50px;
+      height: 50px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+    }
+
+    .side-head {
+      padding: 18px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tabs { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .tabs button { flex: 1; padding: 8px; font-size: 0.85rem; }
+
+    .list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .friend-item {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--panel-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: #22c55e; margin-right: 7px; }
+    .dot.idle { background: #eab308; }
+
+    .voice-dock {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .meter {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+
+    .meter > div {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    .user-bar {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
     .topbar {
-      padding: 22px 28px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
     }
 
-    .brand {
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 12px;
     }
 
-    .brand-title {
-      font-size: 1.45rem;
-      font-weight: 700;
+    .msg {
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.06);
+      max-width: 720px;
     }
 
-    .brand-sub {
-      color: var(--muted);
-      font-size: 0.92rem;
+    .msg-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+    .msg-user { font-weight: 700; color: var(--accent); }
+    .msg-time { font-size: 0.78rem; color: var(--muted); }
+
+    .composer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 24px;
+    .right {
+      padding: 18px;
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    @media (max-width: 820px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .panel {
-      padding: 32px;
-    }
-
-    .current-name-box {
-      padding: 22px 24px;
+    .card {
+      padding: 16px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      margin-bottom: 24px;
-    }
-
-    .label-small {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .big-name {
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--accent);
-      word-break: break-word;
-    }
-
-    /* Inputs & Buttons */
-    input[type="text"],
-    input[type="password"] {
-      width: 100%;
-      padding: 16px 18px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(7, 9, 13, 0.55);
-      color: var(--text);
-      font-size: 1.05rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      margin-bottom: 16px;
-    }
-
-    input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-glow);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 15px 24px;
-      border-radius: 16px;
-      border: 1px solid transparent;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease, background 0.2s;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--accent);
-      color: #07090D;
-      box-shadow: 0 10px 28px var(--accent-glow);
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.14);
-    }
-
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    .btn-row {
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.08);
       display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    /* Settings */
-    .setting-group {
-      margin-bottom: 22px;
-    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .setting-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .swatch-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .swatch {
-      flex: 1;
-      min-width: 90px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      cursor: pointer;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      justify-content: center;
-    }
-
-    .swatch.active {
-      border-color: var(--accent);
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      cursor: pointer;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      margin-top: 8px;
-    }
-
-    .status-msg {
-      margin-top: 14px;
-      min-height: 22px;
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
-
-    .status-msg.error {
-      color: #FB7185;
-    }
-
-    .status-msg.ok {
-      color: #4ADE80;
-    }
-
-    /* Bestätigungs-Modal */
-    .modal-overlay {
+    /* Modal */
+    .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0,0,0,0.65);
       backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       padding: 20px;
     }
 
     .modal {
       width: 100%;
-      max-width: 460px;
-      padding: 34px 30px;
+      max-width: 420px;
+      padding: 28px;
+      border-radius: 22px;
       text-align: center;
     }
 
-    .modal p {
-      color: var(--muted);
-      line-height: 1.55;
-      margin: 14px 0 26px;
-      font-size: 1.05rem;
-    }
+    .modal p { color: var(--muted); margin: 12px 0 20px; line-height: 1.5; }
+    .modal strong { color: var(--text); }
 
-    .modal strong {
-      color: var(--text);
-    }
-
-    .modal .btn-row .btn {
-      flex: 1;
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 64px 230px 1fr; }
+      .right { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="spotlight" id="spotlight"></div>
+  <div class="spotlight"></div>
 
-  <!-- 1. Passwort-Gate -->
-  <div class="glass gate-card" id="loginView">
-    <div class="badge">● Online verbunden</div>
-    <h1>Willkommen zurück</h1>
-    <p class="sub">Gib dein Passwort ein, um auf dein Dashboard zuzugreifen.</p>
-    <input type="password" id="passwordInput" placeholder="Passwort eingeben..." autocomplete="current-password" />
-    <button class="btn btn-primary" id="loginBtn">Entsperren</button>
-    <div class="status-msg" id="loginStatus"></div>
-  </div>
-
-  <!-- 2. Haupt-App -->
-  <div class="app-wrap hidden" id="appView">
-    <header class="glass topbar">
-      <div class="brand">
-        <div class="brand-title">vxqc0 Hub</div>
-        <div class="brand-sub" id="syncStatus">Mit Supabase synchronisiert</div>
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="logoutBtn">Sperren</button>
-      </div>
-    </header>
-
-    <div class="grid">
-      <!-- Namens-System -->
-      <section class="glass panel">
-        <h2>Namens-System</h2>
-        <div class="current-name-box">
-          <span class="label-small">Aktueller Name</span>
-          <div class="big-name" id="currentNameDisplay">Lädt...</div>
-        </div>
-
-        <label class="label-small" for="newNameInput">Neuer Name</label>
-        <input type="text" id="newNameInput" placeholder="Neuen Namen eintippen..." maxlength="32" />
-        <button class="btn btn-primary" id="askChangeNameBtn">Namen ändern / Bestätigen</button>
-        <div class="status-msg" id="nameStatus"></div>
-      </section>
-
-      <!-- Design-Settings -->
-      <section class="glass panel">
-        <h2>Design-Settings</h2>
-
-        <div class="setting-group">
-          <span class="label-small">Akzentfarbe</span>
-          <div class="swatch-row">
-            <button class="swatch" data-accent="#38BDF8" data-glow="rgba(56, 189, 248, 0.28)">
-              <span class="dot" style="background:#38BDF8"></span> Sky
-            </button>
-            <button class="swatch" data-accent="#99FC00" data-glow="rgba(153, 252, 0, 0.22)">
-              <span class="dot" style="background:#99FC00"></span> Neon
-            </button>
-            <button class="swatch" data-accent="#F8FAFC" data-glow="rgba(248, 250, 252, 0.18)">
-              <span class="dot" style="background:#F8FAFC"></span> Clean
-            </button>
-          </div>
-        </div>
-
-        <div class="setting-group">
-          <label class="toggle-row">
-            <span>Maus-Licht (Spotlight)</span>
-            <input type="checkbox" id="spotlightToggle" checked />
-          </label>
-        </div>
-
-        <div class="setting-group">
-          <span class="label-small">Glas-Stärke (Blur): <strong id="blurVal">18px</strong></span>
-          <input type="range" id="blurSlider" min="4" max="32" value="18" />
-        </div>
-
-        <div class="setting-group">
-          <span class="label-small">UI-Größe</span>
-          <div class="swatch-row">
-            <button class="swatch" data-scale="1">Normal</button>
-            <button class="swatch" data-scale="1.12">Groß</button>
-          </div>
-        </div>
-
-        <div class="status-msg" id="settingsStatus"></div>
-      </section>
+  <!-- Start-Gate -->
+  <div class="gate" id="gate">
+    <div class="glass gate-card">
+      <h1>vxqc0 Hub</h1>
+      <p>Lokales Glass-Dashboard ohne Server. Passwort eingeben (Standard: <code>1234</code>).</p>
+      <input type="password" id="gatePass" placeholder="Passwort..." />
+      <div style="height:12px"></div>
+      <button class="primary" style="width:100%" id="unlockBtn">Entsperren</button>
+      <div id="gateErr" style="color:#fda4af;margin-top:10px;min-height:20px"></div>
     </div>
   </div>
 
-  <!-- 3. Bestätigungs-Modal für Namensänderung -->
-  <div class="modal-overlay hidden" id="confirmModal">
+  <!-- App -->
+  <div class="app hidden" id="app">
+    <nav class="glass servers">
+      <button class="srv active-btn" data-room="general">#</button>
+      <button class="srv" data-room="clips">V</button>
+      <button class="srv" data-room="voice">🎙</button>
+    </nav>
+
+    <aside class="glass sidebar">
+      <div class="side-head">
+        <span id="roomTitle"># general</span>
+        <button id="lockBtn" style="padding:6px 10px;font-size:0.8rem">Sperren</button>
+      </div>
+
+      <div class="tabs">
+        <button class="active-btn" data-tab="friends">Freunde</button>
+        <button data-tab="add">Add</button>
+      </div>
+
+      <div class="list" id="friendsTab"></div>
+      <div class="list hidden" id="addTab">
+        <input type="text" id="friendNameInput" placeholder="Freund-Name..." />
+        <button class="primary" id="addFriendBtn">Anfrage senden</button>
+        <div id="addStatus" style="font-size:0.85rem;color:var(--muted)"></div>
+      </div>
+
+      <div class="voice-dock">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong id="voiceLabel">Voice: Offline</strong>
+          <button id="voiceToggleBtn" class="primary" style="padding:7px 12px;font-size:0.82rem">Join</button>
+        </div>
+        <div class="meter"><div id="micMeter"></div></div>
+        <div class="row">
+          <button id="muteBtn" style="flex:1;padding:7px">Mute</button>
+          <button id="deafenBtn" style="flex:1;padding:7px">Deafen</button>
+        </div>
+      </div>
+
+      <div class="user-bar">
+        <div>
+          <div style="font-weight:700" id="meName">Paul</div>
+          <div style="font-size:0.78rem;color:var(--muted)">Online</div>
+        </div>
+        <button id="openNameModalBtn" style="padding:7px 10px;font-size:0.8rem">Name</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="glass topbar">
+        <div>
+          <strong id="chatHeader"># general</strong>
+          <div style="font-size:0.82rem;color:var(--muted)">Gespeichert im Browser (localStorage)</div>
+        </div>
+        <button id="clearChatBtn" class="danger" style="padding:8px 12px;font-size:0.85rem">Chat leeren</button>
+      </header>
+
+      <section class="messages" id="messages"></section>
+
+      <form class="glass composer" id="composer">
+        <input type="text" id="msgInput" placeholder="Nachricht schreiben..." autocomplete="off" />
+        <button type="submit" class="primary">Senden</button>
+      </form>
+    </main>
+
+    <aside class="glass right">
+      <div class="card">
+        <h3>Design-Settings</h3>
+        <div class="row">
+          <button class="active-btn" data-accent="#38BDF8" data-glow="rgba(56,189,248,0.28)">Sky</button>
+          <button data-accent="#99FC00" data-glow="rgba(153,252,0,0.22)">Neon</button>
+          <button data-accent="#F8FAFC" data-glow="rgba(248,250,252,0.18)">Clean</button>
+        </div>
+        <label style="font-size:0.85rem;color:var(--muted)">
+          Blur: <span id="blurText">18px</span>
+          <input type="range" id="blurRange" min="4" max="32" value="18" />
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem">
+          <span>Maus-Licht</span>
+          <input type="checkbox" id="spotCheck" checked style="width:auto" />
+        </label>
+        <div class="row">
+          <button class="active-btn" data-scale="1" style="flex:1">Normal</button>
+          <button data-scale="1.12" style="flex:1">Groß</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Hinweis zu Voicecall</h3>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.45">
+          Mit <strong>Join</strong> testet dein Browser dein echtes Mikrofon (Pegel oben links). Für echte Calls mit anderen Leuten im Netz brauchst du trotzdem einen Signalling-/WebRTC-Server.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Namens-Modal -->
+  <div class="modal-bg hidden" id="nameModal">
     <div class="glass modal">
-      <h2>Wirklich ändern?</h2>
-      <p>
-        Willst du deinen Namen wirklich von <strong id="modalOldName"></strong> zu
-        <strong id="modalNewName"></strong> ändern?
-      </p>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="cancelChangeBtn">Abbrechen</button>
-        <button class="btn btn-primary" id="confirmChangeBtn">Ja, wirklich ändern</button>
+      <h3>Namen ändern</h3>
+      <p>Aktuell: <strong id="modalCurrent">Paul</strong></p>
+      <input type="text" id="modalInput" placeholder="Neuer Name..." maxlength="24" />
+      <div class="row" style="margin-top:14px">
+        <button id="modalCancel" style="flex:1">Abbrechen</button>
+        <button id="modalAsk" class="primary" style="flex:1">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zweite Sicherheitsabfrage -->
+  <div class="modal-bg hidden" id="confirmModal">
+    <div class="glass modal">
+      <h3>Wirklich umbenennen?</h3>
+      <p>Willst du deinen Namen wirklich von <strong id="cOld"></strong> zu <strong id="cNew"></strong> ändern?</p>
+      <div class="row">
+        <button id="cNo" style="flex:1">Nein</button>
+        <button id="cYes" class="primary" style="flex:1">Ja, wirklich</button>
       </div>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "https://evsssruieaztymusiryc.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_unU-bMP8mAva1rb2YlOxQw_YN8KanFM";
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    let rowId = null;
-    let currentName = "paul";
-    let pendingName = "";
-    let settings = {
+    const KEY = "vxqc0_local_hub_v1";
+    const state = Object.assign({
+      pass: "1234",
+      name: "Paul",
+      room: "general",
       accent: "#38BDF8",
-      glow: "rgba(56, 189, 248, 0.28)",
-      spotlight: true,
+      glow: "rgba(56,189,248,0.28)",
       blur: 18,
-      scale: 1
+      scale: 1,
+      spot: true,
+      friends: [
+        { name: "wuq", status: "online" },
+        { name: "Leon", status: "idle" }
+      ],
+      chats: {
+        general: [{ user: "System", time: "jetzt", text: "Willkommen im lokalen Hub." }],
+        clips: [],
+        voice: []
+      }
+    }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+    function applyTheme() {
+      const r = document.documentElement;
+      r.style.setProperty("--accent", state.accent);
+      r.style.setProperty("--glow", state.glow);
+      r.style.setProperty("--blur", state.blur + "px");
+      r.style.setProperty("--scale", state.scale);
+      r.style.setProperty("--spot", state.spot ? "1" : "0");
+      document.getElementById("blurText").textContent = state.blur + "px";
+      document.getElementById("blurRange").value = state.blur;
+      document.getElementById("spotCheck").checked = state.spot;
+      document.getElementById("meName").textContent = state.name;
+    }
+
+    function renderFriends() {
+      const box = document.getElementById("friendsTab");
+      box.innerHTML = "";
+      state.friends.forEach((f, i) => {
+        const el = document.createElement("div");
+        el.className = "friend-item";
+        el.innerHTML = `
+          <div><span class="dot ${f.status === "idle" ? "idle" : ""}"></span><strong>${f.name}</strong></div>
+          <button data-rm="${i}" style="padding:5px 8px;font-size:0.75rem">x</button>
+        `;
+        el.querySelector("[data-rm]").onclick = () => {
+          state.friends.splice(i, 1);
+          save();
+          renderFriends();
+        };
+        box.appendChild(el);
+      });
+    }
+
+    function renderChat() {
+      document.getElementById("roomTitle").textContent = "# " + state.room;
+      document.getElementById("chatHeader").textContent = "# " + state.room;
+      const box = document.getElementById("messages");
+      box.innerHTML = "";
+      (state.chats[state.room] || []).forEach(m => {
+        const el = document.createElement("div");
+        el.className = "msg";
+        el.innerHTML = `<div class="msg-head"><span class="msg-user">${m.user}</span><span class="msg-time">${m.time}</span></div><div>${m.text}</div>`;
+        box.appendChild(el);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.addEventListener("pointermove", e => {
+      document.documentElement.style.setProperty("--mx", e.clientX + "px");
+      document.documentElement.style.setProperty("--my", e.clientY + "px");
+    });
+
+    // Gate
+    document.getElementById("unlockBtn").onclick = () => {
+      if (document.getElementById("gatePass").value === state.pass) {
+        document.getElementById("gate").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        applyTheme();
+        renderFriends();
+        renderChat();
+      } else {
+        document.getElementById("gateErr").textContent = "Falsches Passwort.";
+      }
+    };
+    document.getElementById("lockBtn").onclick = () => {
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("gate").classList.remove("hidden");
+      document.getElementById("gatePass").value = "";
     };
 
-    // DOM-Elemente
-    const loginView = document.getElementById("loginView");
-    const appView = document.getElementById("appView");
-    const passwordInput = document.getElementById("passwordInput");
-    const loginBtn = document.getElementById("loginBtn");
-    const loginStatus = document.getElementById("loginStatus");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const currentNameDisplay = document.getElementById("currentNameDisplay");
-    const newNameInput = document.getElementById("newNameInput");
-    const askChangeNameBtn = document.getElementById("askChangeNameBtn");
-    const nameStatus = document.getElementById("nameStatus");
-    const settingsStatus = document.getElementById("settingsStatus");
-    const syncStatus = document.getElementById("syncStatus");
-
-    const confirmModal = document.getElementById("confirmModal");
-    const modalOldName = document.getElementById("modalOldName");
-    const modalNewName = document.getElementById("modalNewName");
-    const cancelChangeBtn = document.getElementById("cancelChangeBtn");
-    const confirmChangeBtn = document.getElementById("confirmChangeBtn");
-
-    const spotlightToggle = document.getElementById("spotlightToggle");
-    const blurSlider = document.getElementById("blurSlider");
-    const blurVal = document.getElementById("blurVal");
-
-    // Maus-Licht folgen lassen
-    window.addEventListener("pointermove", (e) => {
-      document.documentElement.style.setProperty("--mouse-x", `${e.clientX}px`);
-      document.documentElement.style.setProperty("--mouse-y", `${e.clientY}px`);
+    // Rooms & Tabs
+    document.querySelectorAll(".srv").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".srv").forEach(x => x.classList.remove("active-btn"));
+      b.classList.add("active-btn");
+      state.room = b.dataset.room;
+      save();
+      renderChat();
     });
 
-    function applySettings() {
-      const root = document.documentElement;
-      root.style.setProperty("--accent", settings.accent || "#38BDF8");
-      root.style.setProperty("--accent-glow", settings.glow || "rgba(56, 189, 248, 0.28)");
-      root.style.setProperty("--glass-blur", `${settings.blur ?? 18}px`);
-      root.style.setProperty("--scale", settings.scale ?? 1);
-      root.style.setProperty("--spotlight-opacity", settings.spotlight === false ? "0" : "1");
+    document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active-btn"));
+      b.classList.add("active-btn");
+      const isAdd = b.dataset.tab === "add";
+      document.getElementById("friendsTab").classList.toggle("hidden", isAdd);
+      document.getElementById("addTab").classList.toggle("hidden", !isAdd);
+    });
 
-      spotlightToggle.checked = settings.spotlight !== false;
-      blurSlider.value = settings.blur ?? 18;
-      blurVal.textContent = `${settings.blur ?? 18}px`;
+    document.getElementById("addFriendBtn").onclick = () => {
+      const val = document.getElementById("friendNameInput").value.trim();
+      if (!val) return;
+      state.friends.push({ name: val, status: "online" });
+      document.getElementById("friendNameInput").value = "";
+      document.getElementById("addStatus").textContent = val + " hinzugefügt.";
+      save();
+      renderFriends();
+    };
 
-      document.querySelectorAll("[data-accent]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.accent === (settings.accent || "#38BDF8"));
-      });
-      document.querySelectorAll("[data-scale]").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.scale) === Number(settings.scale ?? 1));
-      });
-    }
+    // Chat
+    document.getElementById("composer").onsubmit = e => {
+      e.preventDefault();
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.chats[state.room].push({ user: state.name, time, text });
+      input.value = "";
+      save();
+      renderChat();
+    };
 
-    async function fetchState() {
-      const { data, error } = await sb
-        .from("app_state")
-        .select("*")
-        .order("id", { ascending: true })
-        .limit(1);
+    document.getElementById("clearChatBtn").onclick = () => {
+      state.chats[state.room] = [];
+      save();
+      renderChat();
+    };
 
-      if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error("Keine Zeile in app_state gefunden.");
-      }
-      return data[0];
-    }
+    // Name + Doppelbestätigung
+    let nextName = "";
+    document.getElementById("openNameModalBtn").onclick = () => {
+      document.getElementById("modalCurrent").textContent = state.name;
+      document.getElementById("modalInput").value = "";
+      document.getElementById("nameModal").classList.remove("hidden");
+    };
+    document.getElementById("modalCancel").onclick = () => document.getElementById("nameModal").classList.add("hidden");
+    document.getElementById("modalAsk").onclick = () => {
+      nextName = document.getElementById("modalInput").value.trim();
+      if (!nextName) return;
+      document.getElementById("nameModal").classList.add("hidden");
+      document.getElementById("cOld").textContent = state.name;
+      document.getElementById("cNew").textContent = nextName;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    };
+    document.getElementById("cNo").onclick = () => document.getElementById("confirmModal").classList.add("hidden");
+    document.getElementById("cYes").onclick = () => {
+      state.name = nextName;
+      save();
+      applyTheme();
+      document.getElementById("confirmModal").classList.add("hidden");
+    };
 
-    async function saveSettingsToSupabase() {
-      if (!rowId) return;
-      settingsStatus.textContent = "Speichere...";
-      settingsStatus.className = "status-msg";
+    // Settings
+    document.querySelectorAll("[data-accent]").forEach(b => b.onclick = () => {
+      state.accent = b.dataset.accent;
+      state.glow = b.dataset.glow;
+      save();
+      applyTheme();
+    });
+    document.querySelectorAll("[data-scale]").forEach(b => b.onclick = () => {
+      state.scale = Number(b.dataset.scale);
+      save();
+      applyTheme();
+    });
+    document.getElementById("blurRange").oninput = e => {
+      state.blur = Number(e.target.value);
+      save();
+      applyTheme();
+    };
+    document.getElementById("spotCheck").onchange = e => {
+      state.spot = e.target.checked;
+      save();
+      applyTheme();
+    };
 
-      const { error } = await sb
-        .from("app_state")
-        .update({ settings })
-        .eq("id", rowId);
-
-      if (error) {
-        settingsStatus.textContent = "Fehler beim Speichern: " + error.message;
-        settingsStatus.className = "status-msg error";
-      } else {
-        settingsStatus.textContent = "Design gespeichert.";
-        settingsStatus.className = "status-msg ok";
-        syncStatus.textContent = "Zuletzt gespeichert: gerade eben";
-      }
-    }
-
-    // Login prüfen
-    async function handleLogin() {
-      const typed = passwordInput.value;
-      if (!typed) {
-        loginStatus.textContent = "Bitte ein Passwort eingeben.";
-        loginStatus.className = "status-msg error";
+    // Lokaler Mic-Check
+    let stream, audioCtx, raf, muted = false, deafened = false;
+    document.getElementById("voiceToggleBtn").onclick = async () => {
+      if (stream) {
+        cancelAnimationFrame(raf);
+        stream.getTracks().forEach(t => t.stop());
+        if (audioCtx) audioCtx.close();
+        stream = null;
+        document.getElementById("voiceLabel").textContent = "Voice: Offline";
+        document.getElementById("voiceToggleBtn").textContent = "Join";
+        document.getElementById("micMeter").style.width = "0%";
         return;
       }
-
-      loginBtn.disabled = true;
-      loginStatus.textContent = "Prüfe Passwort...";
-      loginStatus.className = "status-msg";
-
       try {
-        const row = await fetchState();
-        if (typed !== row.password) {
-          loginStatus.textContent = "Falsches Passwort.";
-          loginStatus.className = "status-msg error";
-          loginBtn.disabled = false;
-          return;
-        }
-
-        rowId = row.id;
-        currentName = row.name || "Unbenannt";
-        if (row.settings && typeof row.settings === "object") {
-          settings = { ...settings, ...row.settings };
-        }
-
-        applySettings();
-        currentNameDisplay.textContent = currentName;
-        loginView.classList.add("hidden");
-        appView.classList.remove("hidden");
-        passwordInput.value = "";
-        loginStatus.textContent = "";
-      } catch (err) {
-        loginStatus.textContent = "Verbindungsfehler: " + err.message;
-        loginStatus.className = "status-msg error";
-      } finally {
-        loginBtn.disabled = false;
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new AudioContext();
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        document.getElementById("voiceLabel").textContent = "Voice: Verbunden";
+        document.getElementById("voiceToggleBtn").textContent = "Leave";
+        const tick = () => {
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          const pct = (muted || deafened) ? 0 : Math.min(100, Math.round(avg * 1.4));
+          document.getElementById("micMeter").style.width = pct + "%";
+          raf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch {
+        document.getElementById("voiceLabel").textContent = "Mic blockiert";
       }
-    }
+    };
 
-    loginBtn.addEventListener("click", handleLogin);
-    passwordInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleLogin();
-    });
+    document.getElementById("muteBtn").onclick = () => {
+      muted = !muted;
+      if (stream) stream.getAudioTracks().forEach(t => t.enabled = !muted);
+      document.getElementById("muteBtn").classList.toggle("active-btn", muted);
+    };
 
-    logoutBtn.addEventListener("click", () => {
-      appView.classList.add("hidden");
-      loginView.classList.remove("hidden");
-      nameStatus.textContent = "";
-      settingsStatus.textContent = "";
-    });
-
-    // Namens-Änderung mit Bestätigungs-Popup
-    askChangeNameBtn.addEventListener("click", () => {
-      const next = newNameInput.value.trim();
-      if (!next) {
-        nameStatus.textContent = "Bitte erst einen neuen Namen eintippen.";
-        nameStatus.className = "status-msg error";
-        return;
-      }
-      if (next === currentName) {
-        nameStatus.textContent = "Das ist schon dein aktueller Name.";
-        nameStatus.className = "status-msg";
-        return;
-      }
-
-      pendingName = next;
-      modalOldName.textContent = currentName;
-      modalNewName.textContent = pendingName;
-      confirmModal.classList.remove("hidden");
-    });
-
-    cancelChangeBtn.addEventListener("click", () => {
-      pendingName = "";
-      confirmModal.classList.add("hidden");
-    });
-
-    confirmChangeBtn.addEventListener("click", async () => {
-      confirmChangeBtn.disabled = true;
-      const { error } = await sb
-        .from("app_state")
-        .update({ name: pendingName })
-        .eq("id", rowId);
-
-      confirmModal.classList.add("hidden");
-      confirmChangeBtn.disabled = false;
-
-      if (error) {
-        nameStatus.textContent = "Fehler beim Speichern: " + error.message;
-        nameStatus.className = "status-msg error";
-        return;
-      }
-
-      currentName = pendingName;
-      pendingName = "";
-      currentNameDisplay.textContent = currentName;
-      newNameInput.value = "";
-      nameStatus.textContent = "Name erfolgreich geändert und gespeichert!";
-      nameStatus.className = "status-msg ok";
-      syncStatus.textContent = "Zuletzt gespeichert: gerade eben";
-    });
-
-    // Design-Settings Events
-    document.querySelectorAll("[data-accent]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        settings.accent = btn.dataset.accent;
-        settings.glow = btn.dataset.glow;
-        applySettings();
-        saveSettingsToSupabase();
-      });
-    });
-
-    document.querySelectorAll("[data-scale]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        settings.scale = Number(btn.dataset.scale);
-        applySettings();
-        saveSettingsToSupabase();
-      });
-    });
-
-    spotlightToggle.addEventListener("change", () => {
-      settings.spotlight = spotlightToggle.checked;
-      applySettings();
-      saveSettingsToSupabase();
-    });
-
-    blurSlider.addEventListener("input", () => {
-      settings.blur = Number(blurSlider.value);
-      applySettings();
-    });
-
-    blurSlider.addEventListener("change", () => {
-      saveSettingsToSupabase();
-    });
-
-    // Initiales Theme anwenden
-    applySettings();
+    document.getElementById("deafenBtn").onclick = () => {
+      deafened = !deafened;
+      document.getElementById("deafenBtn").classList.toggle("active-btn", deafened);
+    };
   </script>
 </body>
 </html>
