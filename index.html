@@ -1,190 +1,709 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Better Discord (Test)</title>
+  <title>vxqc0 — Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#0b0f17; --panel:#121826; --panel2:#182133; --accent:#38bdf8; --text:#e5e7eb; --muted:#94a3b8; }
-    * { box-sizing:border-box; font-family:system-ui,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); display:grid; grid-template-columns:72px 230px 1fr 250px; height:100vh; }
-    .servers { background:#070a10; padding:10px; display:flex; flex-direction:column; gap:8px; align-items:center; }
-    .srv { width:46px; height:46px; border-radius:14px; background:var(--panel2); border:0; color:#fff; cursor:pointer; font-weight:700; }
-    .srv.active { outline:2px solid var(--accent); }
-    .sidebar { background:var(--panel); padding:14px; display:flex; flex-direction:column; gap:12px; border-right:1px solid #1f2937; }
-    .main { display:flex; flex-direction:column; }
-    .top { padding:12px 16px; border-bottom:1px solid #1f2937; display:flex; justify-content:space-between; align-items:center; }
-    .msgs { flex:1; padding:16px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
-    .msg { background:var(--panel); padding:10px 12px; border-radius:10px; }
-    .msg b { color:var(--accent); }
-    .composer { padding:12px; display:flex; gap:8px; border-top:1px solid #1f2937; }
-    input, button { background:var(--panel2); color:var(--text); border:1px solid #334155; border-radius:8px; padding:8px 10px; }
-    button { cursor:pointer; }
-    .right { background:var(--panel); padding:14px; border-left:1px solid #1f2937; display:flex; flex-direction:column; gap:12px; }
-    .pill { font-size:12px; color:var(--muted); }
-    .row { display:flex; gap:6px; }
-    .list { display:flex; flex-direction:column; gap:6px; font-size:14px; }
+    :root {
+      --accent: #38BDF8;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --glass-bg: rgba(18, 22, 30, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-blur: 18px;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --scale: 1;
+      --mouse-x: 50%;
+      --mouse-y: 50%;
+      --spotlight-opacity: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.12), transparent 40%),
+        radial-gradient(circle at 82% 80%, rgba(153, 252, 0, 0.08), transparent 42%),
+        #07090D;
+      color: var(--text);
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      font-size: calc(16px * var(--scale));
+    }
+
+    /* Maus-Licht (Spotlight) */
+    .spotlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--spotlight-opacity);
+      transition: opacity 0.25s ease;
+      background: radial-gradient(
+        520px circle at var(--mouse-x) var(--mouse-y),
+        var(--accent-glow),
+        transparent 68%
+      );
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Glas-Karten */
+    .glass {
+      position: relative;
+      z-index: 1;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Login / Passwort-Gate */
+    .gate-card {
+      width: 100%;
+      max-width: 480px;
+      padding: 42px 36px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 650;
+      margin-bottom: 16px;
+    }
+
+    p.sub {
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 26px;
+      font-size: 1rem;
+    }
+
+    /* Haupt-App */
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      padding: 32px;
+    }
+
+    .current-name-box {
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 24px;
+    }
+
+    .label-small {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .big-name {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      word-break: break-word;
+    }
+
+    /* Inputs & Buttons */
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(7, 9, 13, 0.55);
+      color: var(--text);
+      font-size: 1.05rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 16px;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 24px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, background 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #07090D;
+      box-shadow: 0 10px 28px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Settings */
+    .setting-group {
+      margin-bottom: 22px;
+    }
+
+    .setting-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .swatch {
+      flex: 1;
+      min-width: 90px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .swatch.active {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-top: 8px;
+    }
+
+    .status-msg {
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .status-msg.error {
+      color: #FB7185;
+    }
+
+    .status-msg.ok {
+      color: #4ADE80;
+    }
+
+    /* Bestätigungs-Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      padding: 34px 30px;
+      text-align: center;
+    }
+
+    .modal p {
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 14px 0 26px;
+      font-size: 1.05rem;
+    }
+
+    .modal strong {
+      color: var(--text);
+    }
+
+    .modal .btn-row .btn {
+      flex: 1;
+    }
   </style>
 </head>
 <body>
-  <div class="servers" id="serverList"></div>
+  <div class="spotlight" id="spotlight"></div>
 
-  <div class="sidebar">
-    <div class="pill">NAME (EINMALIG)</div>
-    <div class="row">
-      <input id="nameInput" placeholder="Name wählen..." style="width:100%" />
-      <button id="claimBtn">Setzen</button>
-    </div>
-    <div class="pill" id="nameStatus">Noch kein Name gesetzt.</div>
-
-    <div class="pill">NEUER SERVER</div>
-    <div class="row">
-      <input id="srvInput" placeholder="Servername..." style="width:100%" />
-      <button id="addSrvBtn">+</button>
-    </div>
-
-    <div class="pill">CHANNELS</div>
-    <div class="list" id="channelList"></div>
+  <!-- 1. Passwort-Gate -->
+  <div class="glass gate-card" id="loginView">
+    <div class="badge">● Online verbunden</div>
+    <h1>Willkommen zurück</h1>
+    <p class="sub">Gib dein Passwort ein, um auf dein Dashboard zuzugreifen.</p>
+    <input type="password" id="passwordInput" placeholder="Passwort eingeben..." autocomplete="current-password" />
+    <button class="btn btn-primary" id="loginBtn">Entsperren</button>
+    <div class="status-msg" id="loginStatus"></div>
   </div>
 
-  <div class="main">
-    <div class="top">
-      <div><b id="activeTitle"># general</b> <span class="pill" id="activeSrvLabel"></span></div>
-      <div class="row">
-        <input type="color" id="accentPicker" value="#38bdf8" title="Akzentfarbe" />
-        <label class="pill" style="cursor:pointer;padding:6px 10px;border:1px solid #334155;border-radius:8px;">
-          P2P-Datei (UI) <input type="file" id="p2pFile" hidden />
-        </label>
+  <!-- 2. Haupt-App -->
+  <div class="app-wrap hidden" id="appView">
+    <header class="glass topbar">
+      <div class="brand">
+        <div class="brand-title">vxqc0 Hub</div>
+        <div class="brand-sub" id="syncStatus">Mit Supabase synchronisiert</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="logoutBtn">Sperren</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Namens-System -->
+      <section class="glass panel">
+        <h2>Namens-System</h2>
+        <div class="current-name-box">
+          <span class="label-small">Aktueller Name</span>
+          <div class="big-name" id="currentNameDisplay">Lädt...</div>
+        </div>
+
+        <label class="label-small" for="newNameInput">Neuer Name</label>
+        <input type="text" id="newNameInput" placeholder="Neuen Namen eintippen..." maxlength="32" />
+        <button class="btn btn-primary" id="askChangeNameBtn">Namen ändern / Bestätigen</button>
+        <div class="status-msg" id="nameStatus"></div>
+      </section>
+
+      <!-- Design-Settings -->
+      <section class="glass panel">
+        <h2>Design-Settings</h2>
+
+        <div class="setting-group">
+          <span class="label-small">Akzentfarbe</span>
+          <div class="swatch-row">
+            <button class="swatch" data-accent="#38BDF8" data-glow="rgba(56, 189, 248, 0.28)">
+              <span class="dot" style="background:#38BDF8"></span> Sky
+            </button>
+            <button class="swatch" data-accent="#99FC00" data-glow="rgba(153, 252, 0, 0.22)">
+              <span class="dot" style="background:#99FC00"></span> Neon
+            </button>
+            <button class="swatch" data-accent="#F8FAFC" data-glow="rgba(248, 250, 252, 0.18)">
+              <span class="dot" style="background:#F8FAFC"></span> Clean
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="toggle-row">
+            <span>Maus-Licht (Spotlight)</span>
+            <input type="checkbox" id="spotlightToggle" checked />
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <span class="label-small">Glas-Stärke (Blur): <strong id="blurVal">18px</strong></span>
+          <input type="range" id="blurSlider" min="4" max="32" value="18" />
+        </div>
+
+        <div class="setting-group">
+          <span class="label-small">UI-Größe</span>
+          <div class="swatch-row">
+            <button class="swatch" data-scale="1">Normal</button>
+            <button class="swatch" data-scale="1.12">Groß</button>
+          </div>
+        </div>
+
+        <div class="status-msg" id="settingsStatus"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 3. Bestätigungs-Modal für Namensänderung -->
+  <div class="modal-overlay hidden" id="confirmModal">
+    <div class="glass modal">
+      <h2>Wirklich ändern?</h2>
+      <p>
+        Willst du deinen Namen wirklich von <strong id="modalOldName"></strong> zu
+        <strong id="modalNewName"></strong> ändern?
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="cancelChangeBtn">Abbrechen</button>
+        <button class="btn btn-primary" id="confirmChangeBtn">Ja, wirklich ändern</button>
       </div>
     </div>
-    <div class="msgs" id="messages"></div>
-    <div class="composer">
-      <input id="msgInput" placeholder="Nachricht schreiben..." style="flex:1" />
-      <button id="sendBtn">Senden</button>
-    </div>
-  </div>
-
-  <div class="right">
-    <div class="pill">FREUNDE (PER NAME)</div>
-    <div class="row">
-      <input id="friendInput" placeholder="Name..." style="width:100%" />
-      <button id="addFriendBtn">Add</button>
-    </div>
-    <div class="list" id="friendsList"></div>
-    <div class="pill" style="margin-top:auto;">Hinweis: Ohne DB gilt die Namens-Sperre nur lokal im Browser.</div>
   </div>
 
   <script>
-    const state = JSON.parse(localStorage.getItem("bd_state") || "null") || {
-      me: "",
-      accent: "#38bdf8",
-      takenNames: [],
-      friends: [],
-      servers: [{ id: "home", name: "BD", channels: ["general", "clips"] }],
-      activeSrv: "home",
-      activeCh: "general",
-      msgs: { "home:general": [{ author: "System", text: "Willkommen bei Better Discord (Test)." }] }
+    const SUPABASE_URL = "https://evsssruieaztymusiryc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_unU-bMP8mAva1rb2YlOxQw_YN8KanFM";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let rowId = null;
+    let currentName = "paul";
+    let pendingName = "";
+    let settings = {
+      accent: "#38BDF8",
+      glow: "rgba(56, 189, 248, 0.28)",
+      spotlight: true,
+      blur: 18,
+      scale: 1
     };
 
-    const save = () => {
-      localStorage.setItem("bd_state", JSON.stringify(state));
-      document.documentElement.style.setProperty("--accent", state.accent);
-      render();
-    };
+    // DOM-Elemente
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginStatus = document.getElementById("loginStatus");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const currentNameDisplay = document.getElementById("currentNameDisplay");
+    const newNameInput = document.getElementById("newNameInput");
+    const askChangeNameBtn = document.getElementById("askChangeNameBtn");
+    const nameStatus = document.getElementById("nameStatus");
+    const settingsStatus = document.getElementById("settingsStatus");
+    const syncStatus = document.getElementById("syncStatus");
 
-    function render() {
-      document.getElementById("accentPicker").value = state.accent;
-      document.getElementById("nameStatus").textContent = state.me ? `Aktiv: ${state.me}` : "Noch kein Name gesetzt.";
+    const confirmModal = document.getElementById("confirmModal");
+    const modalOldName = document.getElementById("modalOldName");
+    const modalNewName = document.getElementById("modalNewName");
+    const cancelChangeBtn = document.getElementById("cancelChangeBtn");
+    const confirmChangeBtn = document.getElementById("confirmChangeBtn");
 
-      const srvEl = document.getElementById("serverList");
-      srvEl.innerHTML = "";
-      state.servers.forEach(s => {
-        const b = document.createElement("button");
-        b.className = "srv" + (s.id === state.activeSrv ? " active" : "");
-        b.textContent = s.name.slice(0, 2).toUpperCase();
-        b.title = s.name;
-        b.onclick = () => { state.activeSrv = s.id; state.activeCh = s.channels[0]; save(); };
-        srvEl.appendChild(b);
+    const spotlightToggle = document.getElementById("spotlightToggle");
+    const blurSlider = document.getElementById("blurSlider");
+    const blurVal = document.getElementById("blurVal");
+
+    // Maus-Licht folgen lassen
+    window.addEventListener("pointermove", (e) => {
+      document.documentElement.style.setProperty("--mouse-x", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--mouse-y", `${e.clientY}px`);
+    });
+
+    function applySettings() {
+      const root = document.documentElement;
+      root.style.setProperty("--accent", settings.accent || "#38BDF8");
+      root.style.setProperty("--accent-glow", settings.glow || "rgba(56, 189, 248, 0.28)");
+      root.style.setProperty("--glass-blur", `${settings.blur ?? 18}px`);
+      root.style.setProperty("--scale", settings.scale ?? 1);
+      root.style.setProperty("--spotlight-opacity", settings.spotlight === false ? "0" : "1");
+
+      spotlightToggle.checked = settings.spotlight !== false;
+      blurSlider.value = settings.blur ?? 18;
+      blurVal.textContent = `${settings.blur ?? 18}px`;
+
+      document.querySelectorAll("[data-accent]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.accent === (settings.accent || "#38BDF8"));
       });
-
-      const curSrv = state.servers.find(s => s.id === state.activeSrv) || state.servers[0];
-      document.getElementById("activeSrvLabel").textContent = `· ${curSrv.name}`;
-      document.getElementById("activeTitle").textContent = `# ${state.activeCh}`;
-
-      const chEl = document.getElementById("channelList");
-      chEl.innerHTML = "";
-      curSrv.channels.forEach(ch => {
-        const d = document.createElement("button");
-        d.textContent = "# " + ch;
-        d.style.textAlign = "left";
-        d.onclick = () => { state.activeCh = ch; save(); };
-        chEl.appendChild(d);
+      document.querySelectorAll("[data-scale]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.scale) === Number(settings.scale ?? 1));
       });
-
-      const key = `${curSrv.id}:${state.activeCh}`;
-      const msgs = state.msgs[key] || [];
-      const msgEl = document.getElementById("messages");
-      msgEl.innerHTML = msgs.map(m => `<div class="msg"><b>${m.author}</b>: ${m.text}</div>`).join("");
-      msgEl.scrollTop = msgEl.scrollHeight;
-
-      const fEl = document.getElementById("friendsList");
-      fEl.innerHTML = state.friends.map(f => `<div>• ${f}</div>`).join("") || `<span class="pill">Noch keine Freunde</span>`;
     }
 
-    document.getElementById("claimBtn").onclick = () => {
-      const n = document.getElementById("nameInput").value.trim();
-      if (!n) return;
-      const lower = n.toLowerCase();
-      if (state.takenNames.includes(lower) && state.me.toLowerCase() !== lower) {
-        alert("Name ist schon vergeben!");
+    async function fetchState() {
+      const { data, error } = await sb
+        .from("app_state")
+        .select("*")
+        .order("id", { ascending: true })
+        .limit(1);
+
+      if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error("Keine Zeile in app_state gefunden.");
+      }
+      return data[0];
+    }
+
+    async function saveSettingsToSupabase() {
+      if (!rowId) return;
+      settingsStatus.textContent = "Speichere...";
+      settingsStatus.className = "status-msg";
+
+      const { error } = await sb
+        .from("app_state")
+        .update({ settings })
+        .eq("id", rowId);
+
+      if (error) {
+        settingsStatus.textContent = "Fehler beim Speichern: " + error.message;
+        settingsStatus.className = "status-msg error";
+      } else {
+        settingsStatus.textContent = "Design gespeichert.";
+        settingsStatus.className = "status-msg ok";
+        syncStatus.textContent = "Zuletzt gespeichert: gerade eben";
+      }
+    }
+
+    // Login prüfen
+    async function handleLogin() {
+      const typed = passwordInput.value;
+      if (!typed) {
+        loginStatus.textContent = "Bitte ein Passwort eingeben.";
+        loginStatus.className = "status-msg error";
         return;
       }
-      if (!state.takenNames.includes(lower)) state.takenNames.push(lower);
-      state.me = n;
-      save();
-    };
 
-    document.getElementById("addSrvBtn").onclick = () => {
-      const name = document.getElementById("srvInput").value.trim();
-      if (!name) return;
-      const id = "srv_" + Date.now();
-      state.servers.push({ id, name, channels: ["general"] });
-      state.activeSrv = id;
-      state.activeCh = "general";
-      document.getElementById("srvInput").value = "";
-      save();
-    };
+      loginBtn.disabled = true;
+      loginStatus.textContent = "Prüfe Passwort...";
+      loginStatus.className = "status-msg";
 
-    document.getElementById("sendBtn").onclick = () => {
-      const inp = document.getElementById("msgInput");
-      const text = inp.value.trim();
-      if (!text) return;
-      const key = `${state.activeSrv}:${state.activeCh}`;
-      state.msgs[key] = state.msgs[key] || [];
-      state.msgs[key].push({ author: state.me || "Gast", text });
-      inp.value = "";
-      save();
-    };
+      try {
+        const row = await fetchState();
+        if (typed !== row.password) {
+          loginStatus.textContent = "Falsches Passwort.";
+          loginStatus.className = "status-msg error";
+          loginBtn.disabled = false;
+          return;
+        }
 
-    document.getElementById("addFriendBtn").onclick = () => {
-      const f = document.getElementById("friendInput").value.trim();
-      if (!f || state.friends.includes(f)) return;
-      state.friends.push(f);
-      document.getElementById("friendInput").value = "";
-      save();
-    };
+        rowId = row.id;
+        currentName = row.name || "Unbenannt";
+        if (row.settings && typeof row.settings === "object") {
+          settings = { ...settings, ...row.settings };
+        }
 
-    document.getElementById("accentPicker").oninput = (e) => { state.accent = e.target.value; save(); };
-    document.getElementById("p2pFile").onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const key = `${state.activeSrv}:${state.activeCh}`;
-      state.msgs[key] = state.msgs[key] || [];
-      state.msgs[key].push({ author: state.me || "Gast", text: `[P2P-Bereit] ${(file.size/1024/1024).toFixed(1)} MB – ${file.name}` });
-      save();
-    };
+        applySettings();
+        currentNameDisplay.textContent = currentName;
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        passwordInput.value = "";
+        loginStatus.textContent = "";
+      } catch (err) {
+        loginStatus.textContent = "Verbindungsfehler: " + err.message;
+        loginStatus.className = "status-msg error";
+      } finally {
+        loginBtn.disabled = false;
+      }
+    }
 
-    save();
+    loginBtn.addEventListener("click", handleLogin);
+    passwordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      appView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      nameStatus.textContent = "";
+      settingsStatus.textContent = "";
+    });
+
+    // Namens-Änderung mit Bestätigungs-Popup
+    askChangeNameBtn.addEventListener("click", () => {
+      const next = newNameInput.value.trim();
+      if (!next) {
+        nameStatus.textContent = "Bitte erst einen neuen Namen eintippen.";
+        nameStatus.className = "status-msg error";
+        return;
+      }
+      if (next === currentName) {
+        nameStatus.textContent = "Das ist schon dein aktueller Name.";
+        nameStatus.className = "status-msg";
+        return;
+      }
+
+      pendingName = next;
+      modalOldName.textContent = currentName;
+      modalNewName.textContent = pendingName;
+      confirmModal.classList.remove("hidden");
+    });
+
+    cancelChangeBtn.addEventListener("click", () => {
+      pendingName = "";
+      confirmModal.classList.add("hidden");
+    });
+
+    confirmChangeBtn.addEventListener("click", async () => {
+      confirmChangeBtn.disabled = true;
+      const { error } = await sb
+        .from("app_state")
+        .update({ name: pendingName })
+        .eq("id", rowId);
+
+      confirmModal.classList.add("hidden");
+      confirmChangeBtn.disabled = false;
+
+      if (error) {
+        nameStatus.textContent = "Fehler beim Speichern: " + error.message;
+        nameStatus.className = "status-msg error";
+        return;
+      }
+
+      currentName = pendingName;
+      pendingName = "";
+      currentNameDisplay.textContent = currentName;
+      newNameInput.value = "";
+      nameStatus.textContent = "Name erfolgreich geändert und gespeichert!";
+      nameStatus.className = "status-msg ok";
+      syncStatus.textContent = "Zuletzt gespeichert: gerade eben";
+    });
+
+    // Design-Settings Events
+    document.querySelectorAll("[data-accent]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.accent = btn.dataset.accent;
+        settings.glow = btn.dataset.glow;
+        applySettings();
+        saveSettingsToSupabase();
+      });
+    });
+
+    document.querySelectorAll("[data-scale]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.scale = Number(btn.dataset.scale);
+        applySettings();
+        saveSettingsToSupabase();
+      });
+    });
+
+    spotlightToggle.addEventListener("change", () => {
+      settings.spotlight = spotlightToggle.checked;
+      applySettings();
+      saveSettingsToSupabase();
+    });
+
+    blurSlider.addEventListener("input", () => {
+      settings.blur = Number(blurSlider.value);
+      applySettings();
+    });
+
+    blurSlider.addEventListener("change", () => {
+      saveSettingsToSupabase();
+    });
+
+    // Initiales Theme anwenden
+    applySettings();
   </script>
 </body>
 </html>
