@@ -1,1143 +1,190 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NullTrace — Open-Source Intelligence & Pivot Workspace</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <title>Better Discord (Test)</title>
   <style>
-    :root {
-      --bg-root: #08090c;
-      --bg-sidebar: #0c0e12;
-      --bg-panel: #111319;
-      --bg-panel-hover: #161922;
-      --bg-input: #0a0c10;
-      --border: #1e222d;
-      --border-light: #2a303f;
-      --text-main: #f1f3f7;
-      --text-muted: #8b93a7;
-      --text-dim: #586074;
-      --accent: #e11d48;
-      --accent-hover: #be123c;
-      --accent-subtle: rgba(225, 29, 72, 0.12);
-      --accent-border: rgba(225, 29, 72, 0.35);
-      --warn-bg: rgba(217, 119, 6, 0.10);
-      --warn-border: rgba(217, 119, 6, 0.32);
-      --warn-text: #fbbf24;
-      --green: #10b981;
-      --green-bg: rgba(16, 185, 129, 0.12);
-      --blue: #3b82f6;
-      --blue-bg: rgba(59, 130, 246, 0.12);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--bg-root);
-      color: var(--text-main);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      display: flex;
-      min-height: 100vh;
-      overflow-x: hidden;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 248px;
-      background-color: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      user-select: none;
-    }
-
-    .brand {
-      height: 56px;
-      padding: 0 18px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      background: var(--accent-subtle);
-      border: 1px solid var(--accent-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
-    }
-
-    .brand-name { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
-
-    .brand-tag {
-      margin-left: auto;
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #171a23;
-      border: 1px solid var(--border-light);
-      color: var(--text-muted);
-    }
-
-    .nav-section { padding: 16px 12px 6px; }
-
-    .nav-label {
-      font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-dim);
-      padding: 0 8px 8px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 6px;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.14s ease;
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 2px;
-      border: 1px solid transparent;
-    }
-
-    .nav-item:hover { background: var(--bg-panel); color: var(--text-main); }
-
-    .nav-item.active {
-      background: var(--accent-subtle);
-      color: #fff;
-      border-color: var(--accent-border);
-    }
-
-    .nav-item.active svg { color: var(--accent); }
-
-    .nav-badge {
-      margin-left: auto;
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 99px;
-      background: #1a1e29;
-      color: var(--text-muted);
-      border: 1px solid var(--border-light);
-    }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .session-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .session-avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
-      background: #1b202c;
-      border: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 600;
-      font-size: 12px;
-    }
-
-    /* Main */
-    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-
-    .topbar {
-      height: 56px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-sidebar);
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
-
-    .topbar-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-    .stat-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .dot-live {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-    }
-
-    /* Deep Research Toggle */
-    .toggle-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-light);
-      padding: 5px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-      user-select: none;
-    }
-
-    .toggle-wrap.active {
-      border-color: var(--accent-border);
-      background: var(--accent-subtle);
-      color: #fff;
-    }
-
-    .toggle-switch {
-      width: 28px;
-      height: 16px;
-      border-radius: 99px;
-      background: #232836;
-      position: relative;
-      transition: background 0.15s;
-    }
-
-    .toggle-wrap.active .toggle-switch {
-      background: var(--accent);
-    }
-
-    .toggle-knob {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #fff;
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      transition: transform 0.15s;
-    }
-
-    .toggle-wrap.active .toggle-knob {
-      transform: translateX(12px);
-    }
-
-    .warning-bar {
-      margin: 18px 24px 0;
-      padding: 9px 14px;
-      border-radius: 7px;
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      font-size: 12.5px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .content-area { padding: 20px 24px 40px; max-width: 1280px; width: 100%; }
-
-    .module-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
-
-    .module-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      background: var(--accent-subtle);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .module-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-    .module-desc { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
-
-    .search-wrapper {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 18px;
-    }
-
-    .search-type-tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
-
-    .type-pill {
-      padding: 4px 10px;
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: 500;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    .type-pill.active {
-      border-color: var(--accent-border);
-      background: var(--accent-subtle);
-      color: #fff;
-    }
-
-    .search-bar { display: flex; gap: 10px; }
-
-    .search-input-box {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: var(--bg-input);
-      border: 1px solid var(--accent-border);
-      border-radius: 7px;
-      padding: 0 14px;
-    }
-
-    .search-input-box:focus-within { border-color: var(--accent); }
-
-    .search-input-box input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text-main);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
-      padding: 11px 10px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 7px;
-      padding: 0 20px;
-      font-weight: 600;
-      font-size: 13.5px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-secondary {
-      background: var(--bg-input);
-      color: var(--text-muted);
-      border: 1px solid var(--border-light);
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-
-    .btn-secondary:hover { color: var(--text-main); border-color: var(--text-muted); background: var(--bg-panel-hover); }
-    .btn-secondary.active { border-color: var(--accent-border); color: #fff; background: var(--accent-subtle); }
-
-    .search-meta-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* Avatar Strip */
-    .avatar-strip {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .avatar-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-
-    .avatar-chip img {
-      width: 28px;
-      height: 28px;
-      border-radius: 5px;
-      object-fit: cover;
-    }
-
-    /* Profile Card */
-    .profile-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-
-    .profile-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-
-    .profile-avatar {
-      width: 68px;
-      height: 68px;
-      border-radius: 10px;
-      background: #171b24;
-      border: 1px solid var(--border-light);
-      object-fit: cover;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .profile-identity { flex: 1; min-width: 220px; }
-    .profile-handle-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .profile-handle { font-size: 19px; font-weight: 700; color: #fff; }
-    .profile-subname { color: var(--text-muted); font-size: 13px; }
-
-    .profile-meta-grid { display: flex; gap: 24px; margin-top: 6px; flex-wrap: wrap; }
-    .meta-block span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
-    .meta-block strong { font-size: 12.5px; color: var(--text-main); font-weight: 500; }
-
-    /* Filter Bar */
-    .filter-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    /* Results Grid */
-    .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-
-    .record-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .record-card:hover { border-color: var(--border-light); }
-
-    .record-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-
-    .record-source-wrap { display: flex; align-items: center; gap: 9px; }
-
-    .record-thumb {
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      object-fit: cover;
-      border: 1px solid var(--border-light);
-      background: var(--bg-input);
-    }
-
-    .record-source { font-weight: 600; font-size: 13px; }
-    .record-sub { font-size: 11px; color: var(--text-dim); }
-
-    .badge-status { font-size: 10.5px; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
-    .status-found { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
-    .status-pivot { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(59, 130, 246, 0.3); }
-    .status-miss { background: #171a22; color: var(--text-dim); border: 1px solid var(--border); }
-
-    .record-body { font-size: 12.5px; color: var(--text-muted); word-break: break-word; }
-
-    .record-actions { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
-
-    /* MultiBoard */
-    .board-container { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    .board-toolbar {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: var(--bg-sidebar);
-    }
-    #network-canvas {
-      width: 100%;
-      height: 560px;
-      background-image: radial-gradient(#1e2330 1px, transparent 1px);
-      background-size: 22px 22px;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 460px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 20px;
-    }
-
-    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #fff; }
-    .modal-text { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-
-    .copy-btn {
-      background: transparent;
-      border: 1px solid var(--border-light);
-      color: var(--text-muted);
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .copy-btn:hover { color: #fff; border-color: var(--accent); }
-
-    .hidden { display: none !important; }
-
-    @media (max-width: 860px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-      .nav-section { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; }
-      .nav-label, .sidebar-footer { display: none; }
-    }
+    :root { --bg:#0b0f17; --panel:#121826; --panel2:#182133; --accent:#38bdf8; --text:#e5e7eb; --muted:#94a3b8; }
+    * { box-sizing:border-box; font-family:system-ui,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); display:grid; grid-template-columns:72px 230px 1fr 250px; height:100vh; }
+    .servers { background:#070a10; padding:10px; display:flex; flex-direction:column; gap:8px; align-items:center; }
+    .srv { width:46px; height:46px; border-radius:14px; background:var(--panel2); border:0; color:#fff; cursor:pointer; font-weight:700; }
+    .srv.active { outline:2px solid var(--accent); }
+    .sidebar { background:var(--panel); padding:14px; display:flex; flex-direction:column; gap:12px; border-right:1px solid #1f2937; }
+    .main { display:flex; flex-direction:column; }
+    .top { padding:12px 16px; border-bottom:1px solid #1f2937; display:flex; justify-content:space-between; align-items:center; }
+    .msgs { flex:1; padding:16px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+    .msg { background:var(--panel); padding:10px 12px; border-radius:10px; }
+    .msg b { color:var(--accent); }
+    .composer { padding:12px; display:flex; gap:8px; border-top:1px solid #1f2937; }
+    input, button { background:var(--panel2); color:var(--text); border:1px solid #334155; border-radius:8px; padding:8px 10px; }
+    button { cursor:pointer; }
+    .right { background:var(--panel); padding:14px; border-left:1px solid #1f2937; display:flex; flex-direction:column; gap:12px; }
+    .pill { font-size:12px; color:var(--muted); }
+    .row { display:flex; gap:6px; }
+    .list { display:flex; flex-direction:column; gap:6px; font-size:14px; }
   </style>
 </head>
 <body>
+  <div class="servers" id="serverList"></div>
 
-  <!-- DEEP RESEARCH WARNING MODAL -->
-  <div id="deep-modal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-title">Enable Deep Research Mode?</div>
-      <div class="modal-text">
-        Deep Research runs broader checks, extra handle variants, and deeper OSINT pivots. Because this runs client-side in your browser without a dedicated backend server, individual checks may time out, get blocked, or return incomplete data.<br><br>
-        Use responsibly. Misuse (doxxing or harassment) is strictly prohibited.
+  <div class="sidebar">
+    <div class="pill">NAME (EINMALIG)</div>
+    <div class="row">
+      <input id="nameInput" placeholder="Name wählen..." style="width:100%" />
+      <button id="claimBtn">Setzen</button>
+    </div>
+    <div class="pill" id="nameStatus">Noch kein Name gesetzt.</div>
+
+    <div class="pill">NEUER SERVER</div>
+    <div class="row">
+      <input id="srvInput" placeholder="Servername..." style="width:100%" />
+      <button id="addSrvBtn">+</button>
+    </div>
+
+    <div class="pill">CHANNELS</div>
+    <div class="list" id="channelList"></div>
+  </div>
+
+  <div class="main">
+    <div class="top">
+      <div><b id="activeTitle"># general</b> <span class="pill" id="activeSrvLabel"></span></div>
+      <div class="row">
+        <input type="color" id="accentPicker" value="#38bdf8" title="Akzentfarbe" />
+        <label class="pill" style="cursor:pointer;padding:6px 10px;border:1px solid #334155;border-radius:8px;">
+          P2P-Datei (UI) <input type="file" id="p2pFile" hidden />
+        </label>
       </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="cancelDeepResearch()">Cancel</button>
-        <button class="btn-primary" style="padding: 8px 16px; font-size: 12.5px;" onclick="acceptDeepResearch()">Accept &amp; Enable</button>
-      </div>
+    </div>
+    <div class="msgs" id="messages"></div>
+    <div class="composer">
+      <input id="msgInput" placeholder="Nachricht schreiben..." style="flex:1" />
+      <button id="sendBtn">Senden</button>
     </div>
   </div>
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
-      </div>
-      <span class="brand-name">NullTrace</span>
-      <span class="brand-tag mono">v2.0</span>
+  <div class="right">
+    <div class="pill">FREUNDE (PER NAME)</div>
+    <div class="row">
+      <input id="friendInput" placeholder="Name..." style="width:100%" />
+      <button id="addFriendBtn">Add</button>
     </div>
-
-    <div class="nav-section">
-      <div class="nav-label">OSINT Workspace</div>
-      <div class="nav-item active" data-tab="multisearch" onclick="switchTab('multisearch')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        MultiSearch
-      </div>
-      <div class="nav-item" data-tab="multiboard" onclick="switchTab('multiboard')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        MultiBoard
-        <span class="nav-badge mono" id="node-count-badge">0</span>
-      </div>
-      <div class="nav-item" data-tab="tiktok" onclick="switchTab('tiktok')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
-        TikTok OSINT
-      </div>
-      <div class="nav-item" data-tab="roblox" onclick="switchTab('roblox')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" transform="rotate(12 12 12)"/><rect x="10" y="10" width="4" height="4" transform="rotate(12 12 12)"/></svg>
-        Roblox OSINT
-      </div>
-      <div class="nav-item" data-tab="discord" onclick="switchTab('discord')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        Discord OSINT
-      </div>
-      <div class="nav-item" data-tab="email" onclick="switchTab('email')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        Email Lookup
-      </div>
-    </div>
-
-    <div class="sidebar-footer">
-      <div class="session-box">
-        <div class="session-avatar mono">NT</div>
-        <div>
-          <div style="font-size:12.5px; font-weight:600;">Local Investigator</div>
-          <div style="font-size:11px; color:var(--green);" class="mono">GitHub Static • Free</div>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- MAIN -->
-  <main class="main">
-    <header class="topbar">
-      <div class="breadcrumb">
-        <span style="color:var(--text-dim);">NullTrace</span>
-        <span style="color:var(--text-dim);">/</span>
-        <span id="topbar-title">MultiSearch</span>
-      </div>
-      <div class="topbar-stats">
-        <div class="toggle-wrap" id="deep-toggle" onclick="toggleDeepResearch()">
-          <div class="toggle-switch"><div class="toggle-knob"></div></div>
-          <span class="mono">Deep Research</span>
-        </div>
-        <div class="stat-pill mono" id="session-searches">Queries: 0</div>
-      </div>
-    </header>
-
-    <div class="warning-bar">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span>Sensitive breach &amp; OSINT data — high risk. All searches are logged and reviewed. Misuse (doxxing / harassment) = permanent ban.</span>
-    </div>
-
-    <div class="content-area">
-      <div id="standard-view">
-        <div class="module-header">
-          <div class="module-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          </div>
-          <div>
-            <h1 class="module-title" id="mod-title">MultiSearch</h1>
-            <p class="module-desc" id="mod-desc">Live API resolution (GitHub, Reddit, Minecraft, Roblox, Chess.com), inline avatars &amp; bios, and OSINT pivots.</p>
-          </div>
-        </div>
-
-        <div class="search-wrapper">
-          <div class="search-type-tabs">
-            <div class="type-pill active" data-type="username" onclick="setQueryType('username')">@ Username / Handle</div>
-            <div class="type-pill" data-type="id" onclick="setQueryType('id')"># Numeric User ID</div>
-            <div class="type-pill" data-type="email" onclick="setQueryType('email')">@ Email Address</div>
-          </div>
-
-          <div class="search-bar">
-            <div class="search-input-box">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b93a7" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input type="text" id="search-input" placeholder="Enter username, gamertag, or email..." onkeydown="if(event.key==='Enter') runSearch()" />
-            </div>
-            <button class="btn-primary" onclick="runSearch()">Search</button>
-          </div>
-
-          <div class="search-meta-bar">
-            <span id="search-status-text" class="mono">Ready — enter a target to start scan.</span>
-            <div style="display:flex; gap:8px;">
-              <button class="btn-secondary" onclick="switchTab('multiboard')">Open MultiBoard &rarr;</button>
-              <button class="btn-secondary" onclick="clearResults()">Clear</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- COLLECTED AVATARS -->
-        <div id="avatar-strip" class="avatar-strip hidden"></div>
-
-        <!-- PROFILE SUMMARY -->
-        <div id="profile-summary" class="profile-card hidden"></div>
-
-        <!-- FILTER BAR -->
-        <div id="filter-row" class="filter-row hidden">
-          <div class="filter-group">
-            <button class="btn-secondary active" data-filter="found" onclick="setResultFilter('found', this)">Found Only</button>
-            <button class="btn-secondary" data-filter="all" onclick="setResultFilter('all', this)">All Results</button>
-            <button class="btn-secondary" data-filter="gaming" onclick="setResultFilter('gaming', this)">Gaming</button>
-            <button class="btn-secondary" data-filter="pivot" onclick="setResultFilter('pivot', this)">Pivots &amp; Dorks</button>
-          </div>
-          <span class="mono" style="font-size:11.5px; color:var(--text-dim);" id="result-counter">0 cards</span>
-        </div>
-
-        <!-- RESULTS GRID -->
-        <div id="results-grid" class="results-grid"></div>
-      </div>
-
-      <!-- MULTIBOARD VIEW -->
-      <div id="multiboard-view" class="hidden">
-        <div class="module-header">
-          <div class="module-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          </div>
-          <div>
-            <h1 class="module-title">MultiBoard — Entity Link Graph</h1>
-            <p class="module-desc">Interactive skill-tree connecting searched handles, resolved IDs, avatars, and pivots.</p>
-          </div>
-        </div>
-
-        <div class="board-container">
-          <div class="board-toolbar">
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <input type="text" id="board-add-input" placeholder="Add manual node..." style="background:var(--bg-input); border:1px solid var(--border-light); color:#fff; padding:6px 10px; border-radius:6px; font-size:12.5px;" class="mono" onkeydown="if(event.key==='Enter') addManualNode()" />
-              <button class="btn-primary" style="padding:6px 12px; font-size:12.5px;" onclick="addManualNode()">+ Add Node</button>
-              <button class="btn-secondary" onclick="fitGraph()">Center Graph</button>
-            </div>
-            <button class="btn-secondary" onclick="resetGraph()" style="color:var(--accent); border-color:var(--accent-border);">Reset Board</button>
-          </div>
-          <div id="network-canvas"></div>
-        </div>
-      </div>
-    </div>
-  </main>
+    <div class="list" id="friendsList"></div>
+    <div class="pill" style="margin-top:auto;">Hinweis: Ohne DB gilt die Namens-Sperre nur lokal im Browser.</div>
+  </div>
 
   <script>
-    let currentTab = 'multisearch';
-    let currentQueryType = 'username';
-    let deepResearchEnabled = false;
-    let activeFilter = 'found';
-    let queryCounter = 0;
-    let collectedCards = [];
-
-    const nodesDataset = new vis.DataSet([]);
-    const edgesDataset = new vis.DataSet([]);
-    let network = null;
-
-    const moduleConfig = {
-      multisearch: { title: 'MultiSearch', desc: 'Live API resolution (GitHub, Reddit, Minecraft, Roblox, Chess.com), inline avatars & bios, and OSINT pivots.', placeholder: 'Enter username, gamertag, or email...', defaultType: 'username' },
-      tiktok: { title: 'TikTok OSINT', desc: 'TikTok handle resolution, profile pivots, avatar reverse-search & comment/mention dorks.', placeholder: 'Enter TikTok @username (without @)...', defaultType: 'username' },
-      roblox: { title: 'Roblox OSINT', desc: 'Live Roblox API lookup: UserID, Display Name, Bio, Join Date, Ban Status & Avatar.', placeholder: 'Enter Roblox username or numeric UserID...', defaultType: 'username' },
-      discord: { title: 'Discord OSINT', desc: 'Discord Snowflake ID decoder (exact creation timestamp), avatar lookup & pivots.', placeholder: 'Enter Discord User ID or username...', defaultType: 'id' },
-      email: { title: 'Email Lookup', desc: 'SHA-256 Gravatar check, breach pivots (HIBP, Epieos) & web/paste dorks.', placeholder: 'Enter email address...', defaultType: 'email' }
+    const state = JSON.parse(localStorage.getItem("bd_state") || "null") || {
+      me: "",
+      accent: "#38bdf8",
+      takenNames: [],
+      friends: [],
+      servers: [{ id: "home", name: "BD", channels: ["general", "clips"] }],
+      activeSrv: "home",
+      activeCh: "general",
+      msgs: { "home:general": [{ author: "System", text: "Willkommen bei Better Discord (Test)." }] }
     };
 
-    function toggleDeepResearch() {
-      if (deepResearchEnabled) {
-        deepResearchEnabled = false;
-        document.getElementById('deep-toggle').classList.remove('active');
+    const save = () => {
+      localStorage.setItem("bd_state", JSON.stringify(state));
+      document.documentElement.style.setProperty("--accent", state.accent);
+      render();
+    };
+
+    function render() {
+      document.getElementById("accentPicker").value = state.accent;
+      document.getElementById("nameStatus").textContent = state.me ? `Aktiv: ${state.me}` : "Noch kein Name gesetzt.";
+
+      const srvEl = document.getElementById("serverList");
+      srvEl.innerHTML = "";
+      state.servers.forEach(s => {
+        const b = document.createElement("button");
+        b.className = "srv" + (s.id === state.activeSrv ? " active" : "");
+        b.textContent = s.name.slice(0, 2).toUpperCase();
+        b.title = s.name;
+        b.onclick = () => { state.activeSrv = s.id; state.activeCh = s.channels[0]; save(); };
+        srvEl.appendChild(b);
+      });
+
+      const curSrv = state.servers.find(s => s.id === state.activeSrv) || state.servers[0];
+      document.getElementById("activeSrvLabel").textContent = `· ${curSrv.name}`;
+      document.getElementById("activeTitle").textContent = `# ${state.activeCh}`;
+
+      const chEl = document.getElementById("channelList");
+      chEl.innerHTML = "";
+      curSrv.channels.forEach(ch => {
+        const d = document.createElement("button");
+        d.textContent = "# " + ch;
+        d.style.textAlign = "left";
+        d.onclick = () => { state.activeCh = ch; save(); };
+        chEl.appendChild(d);
+      });
+
+      const key = `${curSrv.id}:${state.activeCh}`;
+      const msgs = state.msgs[key] || [];
+      const msgEl = document.getElementById("messages");
+      msgEl.innerHTML = msgs.map(m => `<div class="msg"><b>${m.author}</b>: ${m.text}</div>`).join("");
+      msgEl.scrollTop = msgEl.scrollHeight;
+
+      const fEl = document.getElementById("friendsList");
+      fEl.innerHTML = state.friends.map(f => `<div>• ${f}</div>`).join("") || `<span class="pill">Noch keine Freunde</span>`;
+    }
+
+    document.getElementById("claimBtn").onclick = () => {
+      const n = document.getElementById("nameInput").value.trim();
+      if (!n) return;
+      const lower = n.toLowerCase();
+      if (state.takenNames.includes(lower) && state.me.toLowerCase() !== lower) {
+        alert("Name ist schon vergeben!");
         return;
       }
-      document.getElementById('deep-modal').classList.remove('hidden');
-    }
+      if (!state.takenNames.includes(lower)) state.takenNames.push(lower);
+      state.me = n;
+      save();
+    };
 
-    function cancelDeepResearch() {
-      document.getElementById('deep-modal').classList.add('hidden');
-      deepResearchEnabled = false;
-      document.getElementById('deep-toggle').classList.remove('active');
-    }
+    document.getElementById("addSrvBtn").onclick = () => {
+      const name = document.getElementById("srvInput").value.trim();
+      if (!name) return;
+      const id = "srv_" + Date.now();
+      state.servers.push({ id, name, channels: ["general"] });
+      state.activeSrv = id;
+      state.activeCh = "general";
+      document.getElementById("srvInput").value = "";
+      save();
+    };
 
-    function acceptDeepResearch() {
-      document.getElementById('deep-modal').classList.add('hidden');
-      deepResearchEnabled = true;
-      document.getElementById('deep-toggle').classList.add('active');
-    }
+    document.getElementById("sendBtn").onclick = () => {
+      const inp = document.getElementById("msgInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      const key = `${state.activeSrv}:${state.activeCh}`;
+      state.msgs[key] = state.msgs[key] || [];
+      state.msgs[key].push({ author: state.me || "Gast", text });
+      inp.value = "";
+      save();
+    };
 
-    function initGraph() {
-      const container = document.getElementById('network-canvas');
-      network = new vis.Network(container, { nodes: nodesDataset, edges: edgesDataset }, {
-        nodes: {
-          shape: 'box',
-          margin: 10,
-          borderWidth: 1.5,
-          font: { color: '#f1f3f7', face: 'JetBrains Mono', size: 12 }
-        },
-        edges: {
-          color: { color: '#2a303f', highlight: '#e11d48' },
-          width: 1.5,
-          arrows: { to: { enabled: true, scaleFactor: 0.6 } },
-          smooth: { type: 'cubicBezier', roundness: 0.4 }
-        },
-        physics: {
-          barnesHut: { gravitationalConstant: -3500, centralGravity: 0.25, springLength: 145 },
-          stabilization: { iterations: 120 }
-        }
-      });
-    }
+    document.getElementById("addFriendBtn").onclick = () => {
+      const f = document.getElementById("friendInput").value.trim();
+      if (!f || state.friends.includes(f)) return;
+      state.friends.push(f);
+      document.getElementById("friendInput").value = "";
+      save();
+    };
 
-    function addGraphNode(id, label, group = 'target') {
-      const palette = {
-        target: { background: '#2a0d15', border: '#e11d48' },
-        found: { background: '#0b261e', border: '#10b981' },
-        meta: { background: '#111622', border: '#3b82f6' },
-        pivot: { background: '#151821', border: '#4b5563' }
-      };
-      const c = palette[group] || palette.pivot;
-      if (!nodesDataset.get(id)) {
-        nodesDataset.add({ id, label, color: { background: c.background, border: c.border } });
-      }
-      document.getElementById('node-count-badge').textContent = nodesDataset.length;
-    }
+    document.getElementById("accentPicker").oninput = (e) => { state.accent = e.target.value; save(); };
+    document.getElementById("p2pFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const key = `${state.activeSrv}:${state.activeCh}`;
+      state.msgs[key] = state.msgs[key] || [];
+      state.msgs[key].push({ author: state.me || "Gast", text: `[P2P-Bereit] ${(file.size/1024/1024).toFixed(1)} MB – ${file.name}` });
+      save();
+    };
 
-    function addGraphEdge(from, to) {
-      const eid = `${from}->${to}`;
-      if (!edgesDataset.get(eid)) edgesDataset.add({ id: eid, from, to });
-    }
-
-    function addManualNode() {
-      const input = document.getElementById('board-add-input');
-      const v = input.value.trim();
-      if (!v) return;
-      addGraphNode(`manual_${v}`, `ENTITY\n${v}`, 'target');
-      input.value = '';
-    }
-
-    function fitGraph() { if (network) network.fit({ animation: true }); }
-    function resetGraph() { nodesDataset.clear(); edgesDataset.clear(); document.getElementById('node-count-badge').textContent = '0'; }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
-      if (tab === 'multiboard') {
-        document.getElementById('standard-view').classList.add('hidden');
-        document.getElementById('multiboard-view').classList.remove('hidden');
-        document.getElementById('topbar-title').textContent = 'MultiBoard';
-        if (!network) initGraph();
-        setTimeout(() => fitGraph(), 60);
-      } else {
-        document.getElementById('multiboard-view').classList.add('hidden');
-        document.getElementById('standard-view').classList.remove('hidden');
-        const cfg = moduleConfig[tab];
-        document.getElementById('topbar-title').textContent = cfg.title;
-        document.getElementById('mod-title').textContent = cfg.title;
-        document.getElementById('mod-desc').textContent = cfg.desc;
-        document.getElementById('search-input').placeholder = cfg.placeholder;
-        setQueryType(cfg.defaultType);
-      }
-    }
-
-    function setQueryType(type) {
-      currentQueryType = type;
-      document.querySelectorAll('.type-pill').forEach(el => el.classList.toggle('active', el.dataset.type === type));
-    }
-
-    function copyText(text, btn) {
-      navigator.clipboard.writeText(text);
-      const old = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(() => btn.textContent = old, 1200);
-    }
-
-    function clearResults() {
-      collectedCards = [];
-      document.getElementById('avatar-strip').classList.add('hidden');
-      document.getElementById('avatar-strip').innerHTML = '';
-      document.getElementById('profile-summary').classList.add('hidden');
-      document.getElementById('filter-row').classList.add('hidden');
-      document.getElementById('results-grid').innerHTML = '';
-      document.getElementById('search-status-text').textContent = 'Cleared.';
-    }
-
-    function addAvatarChip(label, url) {
-      if (!url) return;
-      const strip = document.getElementById('avatar-strip');
-      strip.classList.remove('hidden');
-      const chip = document.createElement('div');
-      chip.className = 'avatar-chip';
-      chip.innerHTML = `
-        <img src="${url}" alt="${label}" />
-        <span class="mono">${label}</span>
-        <a href="https://yandex.com/images/search?rpt=imageview&url=${encodeURIComponent(url)}" target="_blank" class="copy-btn">Reverse &nearr;</a>
-      `;
-      strip.appendChild(chip);
-    }
-
-    function registerCard(item) {
-      collectedCards.push(item);
-      renderFilteredCards();
-    }
-
-    function setResultFilter(filterName, btn) {
-      activeFilter = filterName;
-      document.querySelectorAll('.filter-group .btn-secondary').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderFilteredCards();
-    }
-
-    function renderFilteredCards() {
-      const grid = document.getElementById('results-grid');
-      const counter = document.getElementById('result-counter');
-      document.getElementById('filter-row').classList.remove('hidden');
-      grid.innerHTML = '';
-
-      const filtered = collectedCards.filter(c => {
-        if (activeFilter === 'found') return c.kind === 'found';
-        if (activeFilter === 'gaming') return c.category === 'gaming';
-        if (activeFilter === 'pivot') return c.category === 'pivot';
-        return true;
-      });
-
-      counter.textContent = `${filtered.length} / ${collectedCards.length} shown`;
-
-      filtered.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'record-card';
-        const thumbHtml = item.avatar ? `<img src="${item.avatar}" class="record-thumb" alt="" />` : '';
-        card.innerHTML = `
-          <div class="record-header">
-            <div class="record-source-wrap">
-              ${thumbHtml}
-              <div>
-                <div class="record-source">${item.title}</div>
-                <div class="record-sub mono">${item.sub || ''}</div>
-              </div>
-            </div>
-            <span class="badge-status ${item.badgeClass} mono">${item.badge}</span>
-          </div>
-          <div class="record-body">${item.body}</div>
-          <div class="record-actions">
-            <a href="${item.url}" target="_blank" class="btn-secondary">Open &nearr;</a>
-            <button class="btn-secondary" onclick="addGraphNode('card_${btoa(unescape(encodeURIComponent(item.title))).slice(0,12)}', '${item.title.replace(/'/g, '')}', '${item.kind === 'found' ? 'found' : 'pivot'}'); document.getElementById('node-count-badge').textContent = nodesDataset.length;">+ Graph</button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function decodeDiscordSnowflake(idStr) {
-      if (!/^\d{17,20}$/.test(idStr)) return null;
-      const DISCORD_EPOCH = 1420070400000n;
-      const ts = Number((BigInt(idStr) >> 22n) + DISCORD_EPOCH);
-      const d = new Date(ts);
-      return isNaN(d.getTime()) ? null : d.toUTCString();
-    }
-
-    async function sha256Hex(str) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str.trim().toLowerCase()));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    async function runSearch() {
-      const raw = document.getElementById('search-input').value.trim();
-      if (!raw) return;
-      clearResults();
-
-      const target = raw.replace(/^@/, '');
-      queryCounter++;
-      document.getElementById('session-searches').textContent = `Queries: ${queryCounter}`;
-
-      const rootId = `target_${target.toLowerCase()}`;
-      addGraphNode(rootId, `TARGET\n${target}`, 'target');
-
-      const t0 = performance.now();
-      document.getElementById('search-status-text').textContent = `Scanning${deepResearchEnabled ? ' (Deep Research)' : ''} for "${target}"...`;
-
-      if (currentTab === 'roblox') await runRoblox(target, rootId);
-      else if (currentTab === 'tiktok') runTikTok(target, rootId);
-      else if (currentTab === 'discord') runDiscord(target, rootId);
-      else if (currentTab === 'email') await runEmail(target, rootId);
-      else await runMulti(target, rootId);
-
-      const dt = ((performance.now() - t0) / 1000).toFixed(2);
-      document.getElementById('search-status-text').textContent = `Done in ${dt}s • ${collectedCards.filter(x => x.kind === 'found').length} live matches.`;
-    }
-
-    async function runRoblox(query, rootId) {
-      const summaryEl = document.getElementById('profile-summary');
-      let user = null;
-      try {
-        if (/^\d+$/.test(query)) {
-          const r = await fetch(`https://users.roblox.com/v1/users/${query}`);
-          if (r.ok) user = await r.json();
-        } else {
-          const r = await fetch('https://users.roblox.com/v1/usernames/users', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usernames: [query], excludeBannedUsers: false })
-          });
-          if (r.ok) {
-            const d = await r.json();
-            if (d.data && d.data[0]) {
-              const dr = await fetch(`https://users.roblox.com/v1/users/${d.data[0].id}`);
-              if (dr.ok) user = await dr.json();
-            }
-          }
-        }
-      } catch (e) {}
-
-      if (user && user.id) {
-        let avatar = '';
-        try {
-          const tr = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`);
-          const td = await tr.json();
-          if (td.data && td.data[0]) avatar = td.data[0].imageUrl;
-        } catch (e) {}
-
-        addAvatarChip(`Roblox: ${user.name}`, avatar);
-        addGraphNode(`rbx_${user.id}`, `ROBLOX\n${user.name} (${user.id})`, 'found');
-        addGraphEdge(rootId, `rbx_${user.id}`);
-
-        summaryEl.innerHTML = `
-          <div class="profile-top">
-            ${avatar ? `<img src="${avatar}" class="profile-avatar" alt="Avatar" />` : `<div class="profile-avatar mono">RBX</div>`}
-            <div class="profile-identity">
-              <div class="profile-handle-row">
-                <span class="profile-handle">${user.name}</span>
-                <span class="profile-subname">(${user.displayName})</span>
-                <span class="badge-status ${user.isBanned ? 'status-miss' : 'status-found'}">${user.isBanned ? 'BANNED' : 'ACTIVE'}</span>
-              </div>
-              <div class="profile-meta-grid">
-                <div class="meta-block"><span>USER ID</span><strong class="mono">${user.id} <button class="copy-btn" onclick="copyText('${user.id}', this)">Copy</button></strong></div>
-                <div class="meta-block"><span>JOINED</span><strong class="mono">${user.created ? user.created.split('T')[0] : '-'}</strong></div>
-              </div>
-            </div>
-            <a href="https://www.roblox.com/users/${user.id}/profile" target="_blank" class="btn-secondary">Profile &nearr;</a>
-          </div>
-          <div style="margin-top:12px; font-size:12.5px; color:var(--text-muted); background:var(--bg-input); padding:10px; border-radius:6px; border:1px solid var(--border);">
-            ${user.description ? user.description.replace(/</g, '&lt;') : 'No bio.'}
-          </div>
-        `;
-        summaryEl.classList.remove('hidden');
-
-        registerCard({ title: 'Rolimon\'s Tracker', sub: `ID ${user.id}`, kind: 'found', category: 'gaming', badge: 'FOUND', badgeClass: 'status-found', avatar, body: 'Trade value, past usernames & badges.', url: `https://www.rolimons.com/player/${user.id}` });
-      }
-      registerCard({ title: 'Roblox Player Search', sub: query, kind: 'pivot', category: 'gaming', badge: 'PIVOT', badgeClass: 'status-pivot', body: 'Direct search on Roblox.', url: `https://www.roblox.com/search/users?keyword=${encodeURIComponent(query)}` });
-    }
-
-    function runTikTok(handle, rootId) {
-      addGraphNode(`tt_${handle}`, `TIKTOK\n@${handle}`, 'pivot');
-      addGraphEdge(rootId, `tt_${handle}`);
-      registerCard({ title: 'TikTok Profile', sub: `@${handle}`, kind: 'found', category: 'pivot', badge: 'PROFILE', badgeClass: 'status-found', body: 'Open public TikTok profile directly.', url: `https://www.tiktok.com/@${encodeURIComponent(handle)}` });
-      registerCard({ title: 'TikTok Comment & Mention Dork', sub: `"${handle}"`, kind: 'pivot', category: 'pivot', badge: 'DORK', badgeClass: 'status-pivot', body: 'Search Google for indexed comments or tags mentioning this handle.', url: `https://www.google.com/search?q=${encodeURIComponent(`"${handle}" site:tiktok.com`)}` });
-      registerCard({ title: 'Link-in-Bio Cross-Check', sub: handle, kind: 'pivot', category: 'pivot', badge: 'PIVOT', badgeClass: 'status-pivot', body: 'Check guns.lol, linktr.ee, carrd.co & fakecrime.bio.', url: `https://www.google.com/search?q=${encodeURIComponent(`"${handle}" (site:guns.lol OR site:linktr.ee OR site:carrd.co)`)}` });
-      registerCard({ title: 'Wayback Machine Snapshots', sub: `tiktok.com/@${handle}`, kind: 'pivot', category: 'pivot', badge: 'ARCHIVE', badgeClass: 'status-pivot', body: 'Historical captures of this TikTok URL.', url: `https://web.archive.org/web/*/tiktok.com/@${encodeURIComponent(handle)}*` });
-    }
-
-    function runDiscord(query, rootId) {
-      const dt = decodeDiscordSnowflake(query);
-      if (dt) {
-        addGraphNode(`dc_${query}`, `DISCORD\n${query}`, 'found');
-        addGraphEdge(rootId, `dc_${query}`);
-        registerCard({ title: 'Snowflake Timestamp', sub: query, kind: 'found', category: 'pivot', badge: 'DECODED', badgeClass: 'status-found', body: `Account created: ${dt}`, url: `https://discord.id/?prefill=${encodeURIComponent(query)}` });
-      }
-      registerCard({ title: 'Discord.id Lookup', sub: query, kind: 'pivot', category: 'pivot', badge: 'PIVOT', badgeClass: 'status-pivot', body: 'Avatar & ID lookup via Discord.id.', url: `https://discord.id/?prefill=${encodeURIComponent(query)}` });
-    }
-
-    async function runEmail(email, rootId) {
-      const hash = await sha256Hex(email);
-      const gravatarUrl = `https://www.gravatar.com/avatar/${hash}?d=404&s=160`;
-      addGraphNode(`mail_${email}`, `EMAIL\n${email}`, 'target');
-
-      try {
-        const gRes = await fetch(gravatarUrl);
-        if (gRes.ok) {
-          addAvatarChip(`Gravatar`, gravatarUrl);
-          registerCard({ title: 'Gravatar Profile', sub: hash.slice(0, 12) + '...', kind: 'found', category: 'pivot', badge: 'FOUND', badgeClass: 'status-found', avatar: gravatarUrl, body: 'Public Gravatar avatar linked to this email.', url: `https://en.gravatar.com/${hash}` });
-        }
-      } catch (e) {}
-
-      registerCard({ title: 'Have I Been Pwned', sub: email, kind: 'pivot', category: 'pivot', badge: 'BREACH', badgeClass: 'status-pivot', body: 'Check known public breach exposure.', url: `https://haveibeenpwned.com/account/${encodeURIComponent(email)}` });
-      registerCard({ title: 'Epieos Reverse Lookup', sub: email, kind: 'pivot', category: 'pivot', badge: 'PIVOT', badgeClass: 'status-pivot', body: 'Check linked Google & public profiles.', url: `https://epieos.com/?q=${encodeURIComponent(email)}` });
-    }
-
-    async function runMulti(handle, rootId) {
-      const targets = [handle];
-      if (deepResearchEnabled) {
-        targets.push(`${handle}_`, `_${handle}`, `its${handle}`);
-      }
-
-      for (const t of targets) {
-        // GitHub
-        try {
-          const r = await fetch(`https://api.github.com/users/${encodeURIComponent(t)}`);
-          if (r.ok) {
-            const gh = await r.json();
-            addAvatarChip(`GitHub: ${gh.login}`, gh.avatar_url);
-            addGraphNode(`gh_${gh.login}`, `GITHUB\n${gh.login}`, 'found');
-            addGraphEdge(rootId, `gh_${gh.login}`);
-            registerCard({ title: `GitHub (${gh.login})`, sub: `ID ${gh.id}`, kind: 'found', category: 'pivot', badge: 'FOUND', badgeClass: 'status-found', avatar: gh.avatar_url, body: `${gh.bio || 'No bio'} • Repos: ${gh.public_repos}`, url: gh.html_url });
-          } else if (t === handle) {
-            registerCard({ title: `GitHub (${t})`, sub: 'Not found', kind: 'miss', category: 'pivot', badge: 'MISS', badgeClass: 'status-miss', body: 'No GitHub account for this handle.', url: `https://github.com/${encodeURIComponent(t)}` });
-          }
-        } catch (e) {}
-
-        // Minecraft (PlayerDB)
-        try {
-          const r = await fetch(`https://playerdb.co/api/player/minecraft/${encodeURIComponent(t)}`);
-          if (r.ok) {
-            const d = await r.json();
-            if (d.success && d.data && d.data.player) {
-              const p = d.data.player;
-              addAvatarChip(`MC: ${p.username}`, p.avatar);
-              addGraphNode(`mc_${p.id}`, `MC\n${p.username}`, 'found');
-              addGraphEdge(rootId, `mc_${p.id}`);
-              registerCard({ title: `Minecraft (${p.username})`, sub: p.id, kind: 'found', category: 'gaming', badge: 'FOUND', badgeClass: 'status-found', avatar: p.avatar, body: 'Java profile resolved via PlayerDB.', url: `https://namemc.com/profile/${encodeURIComponent(p.username)}` });
-            }
-          }
-        } catch (e) {}
-
-        // Chess.com
-        try {
-          const r = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(t)}`);
-          if (r.ok) {
-            const ch = await r.json();
-            addAvatarChip(`Chess: ${ch.username}`, ch.avatar || '');
-            addGraphNode(`chess_${ch.username}`, `CHESS\n${ch.username}`, 'found');
-            addGraphEdge(rootId, `chess_${ch.username}`);
-            registerCard({ title: `Chess.com (${ch.username})`, sub: ch.country ? ch.country.split('/').pop() : 'Player', kind: 'found', category: 'gaming', badge: 'FOUND', badgeClass: 'status-found', avatar: ch.avatar || '', body: `Followers: ${ch.followers || 0}`, url: ch.url });
-          }
-        } catch (e) {}
-      }
-
-      // Pivots
-      registerCard({ title: 'WhatsMyName (600+ Sites)', sub: handle, kind: 'pivot', category: 'pivot', badge: 'SCAN', badgeClass: 'status-pivot', body: 'Broad username check across hundreds of platforms.', url: `https://whatsmyname.app/?q=${encodeURIComponent(handle)}` });
-      registerCard({ title: 'TikTok OSINT Pivot', sub: `@${handle}`, kind: 'pivot', category: 'gaming', badge: 'PIVOT', badgeClass: 'status-pivot', body: 'Open TikTok profile & comment dorks.', url: `https://www.tiktok.com/@${encodeURIComponent(handle)}` });
-      registerCard({ title: 'Laby.net Socials', sub: handle, kind: 'pivot', category: 'gaming', badge: 'PIVOT', badgeClass: 'status-pivot', body: 'Check linked social badges & Minecraft history.', url: `https://laby.net/@${encodeURIComponent(handle)}` });
-      registerCard({ title: 'Exact Google Search', sub: `"${handle}"`, kind: 'pivot', category: 'pivot', badge: 'DORK', badgeClass: 'status-pivot', body: 'Find exact mentions across forums, posts & lists.', url: `https://www.google.com/search?q=${encodeURIComponent(`"${handle}"`)}` });
-    }
+    save();
   </script>
 </body>
 </html>
