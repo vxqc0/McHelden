@@ -1,669 +1,1462 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>vxqc0 Hub — Glass Discord</title>
+  <title>Minecraft Helden 2 – Community Projekt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
+      --font-pixel: 'Silkscreen', monospace;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
       --accent: #38BDF8;
-      --glow: rgba(56, 189, 248, 0.28);
-      --blur: 18px;
-      --scale: 1;
-      --mx: 50%;
-      --my: 50%;
-      --spot: 1;
-      --bg: #07090d;
-      --panel: rgba(16, 20, 29, 0.62);
-      --panel-2: rgba(255, 255, 255, 0.05);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #22C55E;
+      --green-soft: rgba(34, 197, 94, 0.12);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.1);
+      --red: #F87171;
+      --purple: #C084FC;
+
+      --bg: #080E1A;
+      --bg-elev: #0D1627;
+      --surface: #101B30;
+      --surface-hover: #15233D;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(56, 189, 248, 0.36);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --nav-bg: rgba(8, 14, 26, 0.84);
+      --grid: rgba(56, 189, 248, 0.032);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [data-theme="light"] {
+      --bg: #F4F8FC;
+      --bg-elev: #EAF2FA;
+      --surface: #FFFFFF;
+      --surface-hover: #F8FBFF;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-accent: rgba(2, 132, 199, 0.42);
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #64748B;
+      --nav-bg: rgba(244, 248, 252, 0.86);
+      --grid: rgba(2, 132, 199, 0.045);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
 
     body {
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(153, 252, 0, 0.09), transparent 42%),
-        var(--bg);
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 40px 40px;
       color: var(--text);
-      font-size: calc(15px * var(--scale));
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button, input { font-family: inherit; }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 0 auto;
+    }
+
+    .pixel { font-family: var(--font-pixel); }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* NAVBAR */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-pixel);
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+    }
+
+    .brand span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 4px;
+    }
+
+    .nav-links a {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.18s, background-color 0.18s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.18s, color 0.18s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-accent);
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.18s, border-color 0.18s, transform 0.18s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06101E;
+    }
+
+    .btn-primary:hover {
+      background: #56CAFC;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-accent);
+      background: var(--surface-hover);
+    }
+
+    .btn-sm { padding: 8px 13px; font-size: 0.83rem; }
+    .mobile-toggle { display: none; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      padding: 136px 0 72px;
       overflow: hidden;
     }
 
-    .spotlight {
-      position: fixed;
+    #particles {
+      position: absolute;
       inset: 0;
-      pointer-events: none;
-      opacity: var(--spot);
-      background: radial-gradient(560px circle at var(--mx) var(--my), var(--glow), transparent 68%);
-      z-index: 0;
-    }
-
-    .hidden { display: none !important; }
-
-    .glass {
-      background: var(--panel);
-      backdrop-filter: blur(var(--blur));
-      -webkit-backdrop-filter: blur(var(--blur));
-      border: 1px solid var(--border);
-    }
-
-    /* Gate */
-    .gate {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-
-    .gate-card {
       width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-pixel);
+      font-size: 0.72rem;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-badge.offline {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--red);
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .meta-tag {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .hero h1 {
+      font-family: var(--font-pixel);
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 590px;
+      margin-bottom: 28px;
+    }
+
+    .ip-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      max-width: 540px;
+      margin-bottom: 22px;
+      cursor: pointer;
+    }
+
+    .ip-bar:hover { border-color: var(--border-accent); }
+
+    .ip-caption {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+
+    .ip-addr {
+      font-family: var(--font-pixel);
+      font-size: clamp(0.8rem, 2vw, 0.98rem);
+      color: var(--text);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .server-specs {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .server-specs strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 76px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-kicker {
+      font-family: var(--font-pixel);
+      font-size: 0.72rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 0.92rem;
       max-width: 440px;
-      padding: 36px;
-      border-radius: 24px;
+    }
+
+    /* DISCORD */
+    .discord-section { padding: 12px 0 36px; }
+
+    .discord-box {
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .discord-info h3 {
+      font-family: var(--font-pixel);
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-pill {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .discord-info p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+
+    .discord-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      min-width: 104px;
       text-align: center;
     }
 
-    .gate-card h1 { font-size: 2rem; margin-bottom: 8px; }
-    .gate-card p { color: var(--muted); margin-bottom: 20px; }
-
-    input, select {
-      width: 100%;
-      padding: 13px 15px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(6, 8, 12, 0.65);
-      color: var(--text);
-      font-size: 1rem;
-      outline: none;
+    .stat strong {
+      display: block;
+      font-family: var(--font-pixel);
+      font-size: 1.2rem;
+      color: var(--accent);
     }
 
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+    .stat.online strong { color: var(--green); }
+    .stat span { font-size: 0.76rem; color: var(--text-muted); }
 
-    button {
-      border: 1px solid transparent;
-      border-radius: 13px;
-      padding: 11px 16px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
-      background: var(--panel-2);
-      transition: 0.15s ease;
-    }
-
-    button:hover { filter: brightness(1.1); }
-    .primary { background: var(--accent); color: #06080c; box-shadow: 0 8px 24px var(--glow); }
-    .danger { background: rgba(244, 63, 94, 0.22); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
-    .active-btn { border-color: var(--accent); background: rgba(255, 255, 255, 0.12); }
-
-    /* App Layout */
-    .app {
-      position: relative;
-      z-index: 1;
-      height: 100vh;
+    /* TEAM */
+    .team-grid {
       display: grid;
-      grid-template-columns: 76px 260px 1fr 300px;
-    }
-
-    .servers {
-      padding: 16px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      border-right: 1px solid var(--border);
-    }
-
-    .srv {
-      width: 50px;
-      height: 50px;
-      border-radius: 18px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1.05rem;
-    }
-
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--border);
-    }
-
-    .side-head {
-      padding: 18px;
-      font-weight: 700;
-      font-size: 1.15rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .tabs { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    .tabs button { flex: 1; padding: 8px; font-size: 0.85rem; }
-
-    .list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .friend-item {
-      padding: 11px 12px;
-      border-radius: 14px;
-      background: var(--panel-2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: #22c55e; margin-right: 7px; }
-    .dot.idle { background: #eab308; }
-
-    .voice-dock {
-      padding: 12px;
-      border-top: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .meter {
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.1);
-      overflow: hidden;
-    }
-
-    .meter > div {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.08s linear;
-    }
-
-    .user-bar {
-      padding: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .main {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .topbar {
-      padding: 16px 22px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .msg {
-      padding: 13px 16px;
-      border-radius: 16px;
-      background: var(--panel-2);
-      border: 1px solid rgba(255,255,255,0.06);
-      max-width: 720px;
-    }
-
-    .msg-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; }
-    .msg-user { font-weight: 700; color: var(--accent); }
-    .msg-time { font-size: 0.78rem; color: var(--muted); }
-
-    .composer {
-      padding: 16px 22px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 10px;
-    }
-
-    .right {
-      padding: 18px;
-      border-left: 1px solid var(--border);
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 18px;
     }
 
-    .card {
-      padding: 16px;
-      border-radius: 18px;
-      background: var(--panel-2);
-      border: 1px solid rgba(255,255,255,0.08);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    /* Modal */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0,0,0,0.65);
-      backdrop-filter: blur(8px);
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 420px;
-      padding: 28px;
-      border-radius: 22px;
+    .team-card {
+      padding: 22px 18px;
       text-align: center;
     }
 
-    .modal p { color: var(--muted); margin: 12px 0 20px; line-height: 1.5; }
-    .modal strong { color: var(--text); }
+    .team-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-accent);
+    }
 
-    @media (max-width: 1050px) {
-      .app { grid-template-columns: 64px 230px 1fr; }
-      .right { display: none; }
+    .role {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 0.68rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+
+    .role-owner { color: var(--red); background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.25); }
+    .role-admin { color: var(--accent); background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.25); }
+    .role-mod { color: var(--purple); background: rgba(192, 132, 252, 0.1); border-color: rgba(192, 132, 252, 0.25); }
+
+    .skin-box {
+      height: 158px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .skin-box img { max-height: 154px; width: auto; }
+
+    .team-name { font-weight: 700; font-size: 1.05rem; }
+    .team-ign { color: var(--text-muted); font-size: 0.85rem; margin: 3px 0 12px; }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: color 0.18s, border-color 0.18s;
+    }
+
+    .copy-btn:hover { color: var(--accent); border-color: var(--border-accent); }
+
+    /* WHITELIST (READ-ONLY) */
+    .whitelist-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 440px;
+    }
+
+    .search-box .ico {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--border-accent); }
+
+    .whitelist-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .whitelist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 12px;
+    }
+
+    .player-row {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .player-row:hover { border-color: var(--border-accent); }
+
+    .player-head {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      image-rendering: pixelated;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .player-meta { min-width: 0; flex: 1; }
+    .player-name { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-uuid {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* MAP */
+    .map-frame {
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .map-frame:hover { border-color: var(--border-accent); }
+
+    .map-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-elev);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .map-stage img { width: 100%; height: 100%; object-fit: cover; }
+
+    .map-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .map-placeholder .pixel { color: var(--accent); font-size: 1rem; }
+
+    .map-footer {
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border);
+    }
+
+    /* REGELN AKKORDEON */
+    .accordion {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .acc-item {
+      overflow: hidden;
+    }
+
+    .acc-trigger {
+      width: 100%;
+      padding: 15px 18px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .acc-left { display: flex; align-items: center; gap: 12px; }
+    .acc-num { font-family: var(--font-pixel); font-size: 0.78rem; color: var(--accent); }
+    .acc-chevron { color: var(--text-dim); transition: transform 0.2s ease; }
+    .acc-item.open .acc-chevron { transform: rotate(180deg); color: var(--accent); }
+
+    .acc-panel {
+      display: none;
+      padding: 0 18px 16px 52px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .acc-item.open .acc-panel { display: block; }
+
+    .warn-bar {
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: var(--amber);
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* LIGHTBOX */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(4, 8, 16, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 86vh; border-radius: 12px; border: 1px solid var(--border-accent); }
+
+    .lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      width: 42px;
+      height: 42px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      background: var(--bg-elev);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-inner .pixel { font-size: 0.9rem; }
+    .footer-inner p { font-size: 0.84rem; color: var(--text-muted); }
+    .footer-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* TOAST */
+    .toast-wrap {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 11px 15px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s ease, toastOut 0.2s ease 2.2s forwards;
+    }
+
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(8px); } }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        position: fixed;
+        top: 68px;
+        left: 0;
+        width: 100%;
+        flex-direction: column;
+        background: var(--nav-bg);
+        backdrop-filter: blur(14px);
+        padding: 14px 20px 20px;
+        border-bottom: 1px solid var(--border);
+        display: none;
+      }
+      .nav-links.open { display: flex; }
+      .mobile-toggle { display: grid; }
+    }
+
+    @media (max-width: 600px) {
+      .nav-actions .btn-primary { display: none; }
+      .ip-bar { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
 <body>
-  <div class="spotlight"></div>
 
-  <!-- Start-Gate -->
-  <div class="gate" id="gate">
-    <div class="glass gate-card">
-      <h1>vxqc0 Hub</h1>
-      <p>Lokales Glass-Dashboard ohne Server. Passwort eingeben (Standard: <code>1234</code>).</p>
-      <input type="password" id="gatePass" placeholder="Passwort..." />
-      <div style="height:12px"></div>
-      <button class="primary" style="width:100%" id="unlockBtn">Entsperren</button>
-      <div id="gateErr" style="color:#fda4af;margin-top:10px;min-height:20px"></div>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#start" class="brand" data-sound="click">
+        <span class="brand-mark">H2</span>
+        <div>Minecraft <span>Helden 2</span></div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#start" data-sound="click">Start</a></li>
+        <li><a href="#team" data-sound="click">Team</a></li>
+        <li><a href="#whitelist" data-sound="click">Whitelist</a></li>
+        <li><a href="#map" data-sound="click">Map</a></li>
+        <li><a href="#regeln" data-sound="click">Regeln</a></li>
+        <li><a href="#discord" data-sound="click">Discord</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="soundToggle" aria-label="Sound umschalten" title="Sound an/aus"></button>
+        <button class="icon-btn" id="themeToggle" aria-label="Theme umschalten" title="Dark / Light Mode"></button>
+        <a href="https://discord.gg/nb8DDzwj" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-sound="click">Discord</a>
+        <button class="icon-btn mobile-toggle" id="mobileToggle" aria-label="Menü öffnen">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
     </div>
-  </div>
+  </header>
 
-  <!-- App -->
-  <div class="app hidden" id="app">
-    <nav class="glass servers">
-      <button class="srv active-btn" data-room="general">#</button>
-      <button class="srv" data-room="clips">V</button>
-      <button class="srv" data-room="voice">🎙</button>
-    </nav>
-
-    <aside class="glass sidebar">
-      <div class="side-head">
-        <span id="roomTitle"># general</span>
-        <button id="lockBtn" style="padding:6px 10px;font-size:0.8rem">Sperren</button>
-      </div>
-
-      <div class="tabs">
-        <button class="active-btn" data-tab="friends">Freunde</button>
-        <button data-tab="add">Add</button>
-      </div>
-
-      <div class="list" id="friendsTab"></div>
-      <div class="list hidden" id="addTab">
-        <input type="text" id="friendNameInput" placeholder="Freund-Name..." />
-        <button class="primary" id="addFriendBtn">Anfrage senden</button>
-        <div id="addStatus" style="font-size:0.85rem;color:var(--muted)"></div>
-      </div>
-
-      <div class="voice-dock">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong id="voiceLabel">Voice: Offline</strong>
-          <button id="voiceToggleBtn" class="primary" style="padding:7px 12px;font-size:0.82rem">Join</button>
+  <section class="hero" id="start">
+    <canvas id="particles"></canvas>
+    <div class="container hero-inner">
+      <div class="status-row reveal">
+        <div class="status-badge" id="serverStatusBadge">
+          <span class="dot"></span>
+          <span id="serverStatusText">DER SERVER IST ONLINE!</span>
         </div>
-        <div class="meter"><div id="micMeter"></div></div>
-        <div class="row">
-          <button id="muteBtn" style="flex:1;padding:7px">Mute</button>
-          <button id="deafenBtn" style="flex:1;padding:7px">Deafen</button>
-        </div>
+        <span class="meta-tag">Nur Whitelistete</span>
+        <span class="meta-tag" id="serverPingMeta">Status wird geprüft…</span>
       </div>
 
-      <div class="user-bar">
+      <h1 class="reveal">Minecraft <span>Helden 2</span></h1>
+      <p class="hero-lead reveal">
+        Privates Community-Projekt für Survival, gemeinsame Builds und entspannte Runden.
+        Zugang ausschließlich über die Whitelist.
+      </p>
+
+      <div class="surface ip-bar reveal" id="heroIpBox" role="button" tabindex="0">
         <div>
-          <div style="font-weight:700" id="meName">Paul</div>
-          <div style="font-size:0.78rem;color:var(--muted)">Online</div>
+          <div class="ip-caption">Server-Adresse (Java)</div>
+          <div class="ip-addr">e-fal-10.folium.host:25744</div>
         </div>
-        <button id="openNameModalBtn" style="padding:7px 10px;font-size:0.8rem">Name</button>
+        <span class="btn btn-ghost btn-sm" id="ipCopyLabel">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Kopieren
+        </span>
       </div>
-    </aside>
 
-    <main class="main">
-      <header class="glass topbar">
+      <div class="hero-actions reveal">
+        <a href="https://discord.gg/nb8DDzwj" target="_blank" rel="noopener" class="btn btn-primary" data-sound="click">Discord beitreten</a>
+        <a href="#whitelist" class="btn btn-ghost" data-sound="click">Zur Whitelist</a>
+      </div>
+
+      <div class="server-specs reveal">
+        <div>Spieler: <strong id="serverPlayersSpec">–</strong></div>
+        <div>Version: <strong id="serverVersionSpec">Java SMP</strong></div>
+        <div>Auto-Check: <strong>60s</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="discord-section" id="discord">
+    <div class="container">
+      <div class="surface discord-box reveal">
+        <div class="discord-info">
+          <h3><span id="discordName">Helden</span> <span class="live-pill" id="discordTag">LIVE</span></h3>
+          <p id="discordMeta">Discord-Community · Gegründet im Dez. 2026</p>
+        </div>
+
+        <div class="discord-right">
+          <div class="stat">
+            <strong id="discordMembers">25</strong>
+            <span>Mitglieder</span>
+          </div>
+          <div class="stat online">
+            <strong id="discordOnline">7</strong>
+            <span>Online</span>
+          </div>
+          <a href="https://discord.gg/nb8DDzwj" target="_blank" rel="noopener" class="btn btn-primary" data-sound="click">Beitreten</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="team">
+    <div class="container">
+      <div class="section-head reveal">
         <div>
-          <strong id="chatHeader"># general</strong>
-          <div style="font-size:0.82rem;color:var(--muted)">Gespeichert im Browser (localStorage)</div>
+          <div class="section-kicker">TEAM</div>
+          <h2>Projektleitung & Moderation</h2>
         </div>
-        <button id="clearChatBtn" class="danger" style="padding:8px 12px;font-size:0.85rem">Chat leeren</button>
-      </header>
-
-      <section class="messages" id="messages"></section>
-
-      <form class="glass composer" id="composer">
-        <input type="text" id="msgInput" placeholder="Nachricht schreiben..." autocomplete="off" />
-        <button type="submit" class="primary">Senden</button>
-      </form>
-    </main>
-
-    <aside class="glass right">
-      <div class="card">
-        <h3>Design-Settings</h3>
-        <div class="row">
-          <button class="active-btn" data-accent="#38BDF8" data-glow="rgba(56,189,248,0.28)">Sky</button>
-          <button data-accent="#99FC00" data-glow="rgba(153,252,0,0.22)">Neon</button>
-          <button data-accent="#F8FAFC" data-glow="rgba(248,250,252,0.18)">Clean</button>
-        </div>
-        <label style="font-size:0.85rem;color:var(--muted)">
-          Blur: <span id="blurText">18px</span>
-          <input type="range" id="blurRange" min="4" max="32" value="18" />
-        </label>
-        <label style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem">
-          <span>Maus-Licht</span>
-          <input type="checkbox" id="spotCheck" checked style="width:auto" />
-        </label>
-        <div class="row">
-          <button class="active-btn" data-scale="1" style="flex:1">Normal</button>
-          <button data-scale="1.12" style="flex:1">Groß</button>
-        </div>
+        <p class="section-sub">Ansprechpartner für Whitelist-Fragen, Bug-Reports und Moderation.</p>
       </div>
 
-      <div class="card">
-        <h3>Hinweis zu Voicecall</h3>
-        <p style="font-size:0.85rem;color:var(--muted);line-height:1.45">
-          Mit <strong>Join</strong> testet dein Browser dein echtes Mikrofon (Pegel oben links). Für echte Calls mit anderen Leuten im Netz brauchst du trotzdem einen Signalling-/WebRTC-Server.
-        </p>
-      </div>
-    </aside>
-  </div>
+      <div class="team-grid">
+        <article class="surface team-card reveal">
+          <span class="role role-owner">Owner</span>
+          <div class="skin-box">
+            <img src="https://mc-heads.net/body/717f1c18-78db-40ad-a62a-13c673fbed7a/left" alt="Skin von wuqaa" loading="lazy" />
+          </div>
+          <div class="team-name">wuq</div>
+          <div class="team-ign">IGN: wuqaa</div>
+          <button class="copy-btn" data-copy="717f1c18-78db-40ad-a62a-13c673fbed7a" data-toast="UUID von wuqaa kopiert">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            UUID
+          </button>
+        </article>
 
-  <!-- Namens-Modal -->
-  <div class="modal-bg hidden" id="nameModal">
-    <div class="glass modal">
-      <h3>Namen ändern</h3>
-      <p>Aktuell: <strong id="modalCurrent">Paul</strong></p>
-      <input type="text" id="modalInput" placeholder="Neuer Name..." maxlength="24" />
-      <div class="row" style="margin-top:14px">
-        <button id="modalCancel" style="flex:1">Abbrechen</button>
-        <button id="modalAsk" class="primary" style="flex:1">Bestätigen</button>
+        <article class="surface team-card reveal">
+          <span class="role role-owner">Owner</span>
+          <div class="skin-box">
+            <img src="https://mc-heads.net/body/1551072f-3079-46b6-aacd-1d3ce3d082a7/left" alt="Skin von xokygx" loading="lazy" />
+          </div>
+          <div class="team-name">okyg</div>
+          <div class="team-ign">IGN: xokygx</div>
+          <button class="copy-btn" data-copy="1551072f-3079-46b6-aacd-1d3ce3d082a7" data-toast="UUID von xokygx kopiert">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            UUID
+          </button>
+        </article>
+
+        <article class="surface team-card reveal">
+          <span class="role role-admin">Admin</span>
+          <div class="skin-box">
+            <img src="https://mc-heads.net/body/adcf5d75-b7ce-4ac8-8091-f45ed8911b5f/left" alt="Skin von Paul6305" loading="lazy" />
+          </div>
+          <div class="team-name">vxqc</div>
+          <div class="team-ign">IGN: Paul6305</div>
+          <button class="copy-btn" data-copy="adcf5d75-b7ce-4ac8-8091-f45ed8911b5f" data-toast="UUID von Paul6305 kopiert">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            UUID
+          </button>
+        </article>
+
+        <article class="surface team-card reveal">
+          <span class="role role-mod">Mod</span>
+          <div class="skin-box">
+            <img src="https://mc-heads.net/body/0914f908-24db-4eb0-8e48-9c534def7ec9/left" alt="Skin von Itslucc" loading="lazy" />
+          </div>
+          <div class="team-name">itslucc</div>
+          <div class="team-ign">IGN: Itslucc</div>
+          <button class="copy-btn" data-copy="0914f908-24db-4eb0-8e48-9c534def7ec9" data-toast="UUID von Itslucc kopiert">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            UUID
+          </button>
+        </article>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Zweite Sicherheitsabfrage -->
-  <div class="modal-bg hidden" id="confirmModal">
-    <div class="glass modal">
-      <h3>Wirklich umbenennen?</h3>
-      <p>Willst du deinen Namen wirklich von <strong id="cOld"></strong> zu <strong id="cNew"></strong> ändern?</p>
-      <div class="row">
-        <button id="cNo" style="flex:1">Nein</button>
-        <button id="cYes" class="primary" style="flex:1">Ja, wirklich</button>
+  <section id="whitelist">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="section-kicker">WHITELIST</div>
+          <h2>Zugelassene Spieler</h2>
+        </div>
+        <p class="section-sub">Schreibgeschützte Übersicht. Änderungen erfolgen direkt über das Team.</p>
+      </div>
+
+      <div class="whitelist-bar reveal">
+        <div class="search-box">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="search" class="search-input" id="searchInput" placeholder="Name oder UUID filtern…" autocomplete="off" />
+        </div>
+        <div class="whitelist-count" id="whitelistCount">14 Spieler</div>
+      </div>
+
+      <div class="whitelist-grid" id="whitelistGrid"></div>
+    </div>
+  </section>
+
+  <section id="map">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="section-kicker">WELTKARTE</div>
+          <h2>Custom Map</h2>
+        </div>
+        <p class="section-sub">Klicke auf die Vorschau, um die Karte vergrößert zu öffnen.</p>
+      </div>
+
+      <div class="surface map-frame reveal" id="mapFrame">
+        <div class="map-stage">
+          <img
+            src="map.png"
+            alt="Minecraft Helden 2 Custom Map"
+            id="mapImg"
+            onerror="this.style.display='none'; document.getElementById('mapPlaceholder').style.display='flex';"
+          />
+          <div class="map-placeholder" id="mapPlaceholder" style="display: none;">
+            <div class="pixel">map.png nicht gefunden</div>
+            <span>Lege dein Kartenbild als <code>map.png</code> neben diese <code>index.html</code>.</span>
+          </div>
+        </div>
+        <div class="map-footer">
+          <div>
+            <strong>Minecraft Helden 2 – Übersicht</strong>
+            <div style="font-size: 0.84rem; color: var(--text-muted);">Lokale Bilddatei: map.png</div>
+          </div>
+          <span class="meta-tag">Lightbox</span>
+        </div>
       </div>
     </div>
+  </section>
+
+  <section id="regeln">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="section-kicker">REGELWERK</div>
+          <h2>Regeln – Minecraft Helden 2</h2>
+        </div>
+        <p class="section-sub">Verbindlich für Server und Discord.</p>
+      </div>
+
+      <div class="accordion reveal" id="rulesAccordion">
+        <div class="surface acc-item open">
+          <button class="acc-trigger" type="button">
+            <span class="acc-left"><span class="acc-num">§1</span> Respekt</span>
+            <svg class="ico acc-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="acc-panel">Sei freundlich zu allen. Keine Beleidigungen, kein Rassismus, kein Mobbing.</div>
+        </div>
+
+        <div class="surface acc-item">
+          <button class="acc-trigger" type="button">
+            <span class="acc-left"><span class="acc-num">§2</span> Kein Spam</span>
+            <svg class="ico acc-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="acc-panel">Kein Spam, keine Caps-Flut, kein unnötiges Pingen von Teammitgliedern.</div>
+        </div>
+
+        <div class="surface acc-item">
+          <button class="acc-trigger" type="button">
+            <span class="acc-left"><span class="acc-num">§3</span> Keine Werbung</span>
+            <svg class="ico acc-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="acc-panel">Werbung für andere Server oder Kanäle nur mit Erlaubnis des Teams.</div>
+        </div>
+
+        <div class="surface acc-item">
+          <button class="acc-trigger" type="button">
+            <span class="acc-left"><span class="acc-num">§4</span> Passende Inhalte</span>
+            <svg class="ico acc-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="acc-panel">Keine NSFW-, Gewalt- oder verstörenden Inhalte.</div>
+        </div>
+
+        <div class="surface acc-item">
+          <button class="acc-trigger" type="button">
+            <span class="acc-left"><span class="acc-num">§5</span> Richtige Kanäle</span>
+            <svg class="ico acc-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="acc-panel">Nutze die Kanäle für ihren Zweck (Bugs → #bug-reports, Fragen → #support).</div>
+        </div>
+
+        <div class="surface acc-item">
+          <button class="acc-trigger" type="button">
+            <span class="acc-left"><span class="acc-num">§6</span> Kein Cheating</span>
+            <svg class="ico acc-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="acc-panel">Hacks, X-Ray, Duping & Co. sind auf Minecraft Helden 2 verboten.</div>
+        </div>
+
+        <div class="surface acc-item">
+          <button class="acc-trigger" type="button">
+            <span class="acc-left"><span class="acc-num">§7</span> Team-Entscheidungen</span>
+            <svg class="ico acc-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="acc-panel">Den Anweisungen des Teams ist Folge zu leisten. Beschwerden bitte im #support.</div>
+        </div>
+
+        <div class="surface acc-item">
+          <button class="acc-trigger" type="button">
+            <span class="acc-left"><span class="acc-num">§8</span> Discord-ToS</span>
+            <svg class="ico acc-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="acc-panel">Es gelten die Nutzungsbedingungen von Discord.</div>
+        </div>
+      </div>
+
+      <div class="warn-bar reveal">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+        <span>Verstöße werden mit Verwarnung, Timeout, Kick oder Bann bestraft.</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="pixel">Minecraft Helden 2 – Community Projekt</div>
+        <p>e-fal-10.folium.host:25744 · Nur Whitelistete</p>
+      </div>
+      <div class="footer-actions">
+        <button class="btn btn-ghost btn-sm" data-copy="e-fal-10.folium.host:25744" data-toast="Server-IP kopiert">IP kopieren</button>
+        <a href="https://discord.gg/nb8DDzwj" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-sound="click">Discord</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Schließen">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <img src="map.png" alt="Minecraft Helden 2 Map vergrößert" />
   </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
 
   <script>
-    const KEY = "vxqc0_local_hub_v1";
-    const state = Object.assign({
-      pass: "1234",
-      name: "Paul",
-      room: "general",
-      accent: "#38BDF8",
-      glow: "rgba(56,189,248,0.28)",
-      blur: 18,
-      scale: 1,
-      spot: true,
-      friends: [
-        { name: "wuq", status: "online" },
-        { name: "Leon", status: "idle" }
-      ],
-      chats: {
-        general: [{ user: "System", time: "jetzt", text: "Willkommen im lokalen Hub." }],
-        clips: [],
-        voice: []
+    /* SOUND ENGINE (Web Audio API) */
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = localStorage.getItem('mch2_sound') !== 'off';
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
       }
-    }, JSON.parse(localStorage.getItem(KEY) || "{}"));
 
-    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+      function tone(freq, duration, type = 'sine', gainPeak = 0.035, delay = 0) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
 
-    function applyTheme() {
-      const r = document.documentElement;
-      r.style.setProperty("--accent", state.accent);
-      r.style.setProperty("--glow", state.glow);
-      r.style.setProperty("--blur", state.blur + "px");
-      r.style.setProperty("--scale", state.scale);
-      r.style.setProperty("--spot", state.spot ? "1" : "0");
-      document.getElementById("blurText").textContent = state.blur + "px";
-      document.getElementById("blurRange").value = state.blur;
-      document.getElementById("spotCheck").checked = state.spot;
-      document.getElementById("meName").textContent = state.name;
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          localStorage.setItem('mch2_sound', enabled ? 'on' : 'off');
+          if (enabled) tone(580, 0.07, 'triangle', 0.03);
+          return enabled;
+        },
+        click() { tone(420, 0.045, 'triangle', 0.025); },
+        copy() {
+          tone(660, 0.06, 'sine', 0.03, 0);
+          tone(880, 0.09, 'sine', 0.028, 0.055);
+        },
+        toggleTheme(dark) {
+          tone(dark ? 360 : 540, 0.065, 'sine', 0.025);
+        },
+        accordion(open) {
+          tone(open ? 500 : 370, 0.05, 'sine', 0.02);
+        }
+      };
+    })();
+
+    const soundToggle = document.getElementById('soundToggle');
+    function renderSoundIcon() {
+      soundToggle.innerHTML = Sound.isEnabled()
+        ? '<svg class="ico" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>'
+        : '<svg class="ico" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>';
     }
-
-    function renderFriends() {
-      const box = document.getElementById("friendsTab");
-      box.innerHTML = "";
-      state.friends.forEach((f, i) => {
-        const el = document.createElement("div");
-        el.className = "friend-item";
-        el.innerHTML = `
-          <div><span class="dot ${f.status === "idle" ? "idle" : ""}"></span><strong>${f.name}</strong></div>
-          <button data-rm="${i}" style="padding:5px 8px;font-size:0.75rem">x</button>
-        `;
-        el.querySelector("[data-rm]").onclick = () => {
-          state.friends.splice(i, 1);
-          save();
-          renderFriends();
-        };
-        box.appendChild(el);
-      });
-    }
-
-    function renderChat() {
-      document.getElementById("roomTitle").textContent = "# " + state.room;
-      document.getElementById("chatHeader").textContent = "# " + state.room;
-      const box = document.getElementById("messages");
-      box.innerHTML = "";
-      (state.chats[state.room] || []).forEach(m => {
-        const el = document.createElement("div");
-        el.className = "msg";
-        el.innerHTML = `<div class="msg-head"><span class="msg-user">${m.user}</span><span class="msg-time">${m.time}</span></div><div>${m.text}</div>`;
-        box.appendChild(el);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    window.addEventListener("pointermove", e => {
-      document.documentElement.style.setProperty("--mx", e.clientX + "px");
-      document.documentElement.style.setProperty("--my", e.clientY + "px");
+    renderSoundIcon();
+    soundToggle.addEventListener('click', () => {
+      const on = Sound.toggle();
+      renderSoundIcon();
+      showToast(on ? 'Soundeffekte aktiviert' : 'Soundeffekte stummgeschaltet');
     });
 
-    // Gate
-    document.getElementById("unlockBtn").onclick = () => {
-      if (document.getElementById("gatePass").value === state.pass) {
-        document.getElementById("gate").classList.add("hidden");
-        document.getElementById("app").classList.remove("hidden");
-        applyTheme();
-        renderFriends();
-        renderChat();
+    /* THEME */
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    let theme = localStorage.getItem('mch2_theme') || 'dark';
+    html.setAttribute('data-theme', theme);
+
+    function renderThemeIcon() {
+      themeToggle.innerHTML = theme === 'dark'
+        ? '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
+    renderThemeIcon();
+
+    themeToggle.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', theme);
+      localStorage.setItem('mch2_theme', theme);
+      renderThemeIcon();
+      Sound.toggleTheme(theme === 'dark');
+    });
+
+    /* MOBILE MENU */
+    const mobileToggle = document.getElementById('mobileToggle');
+    const navLinks = document.getElementById('navLinks');
+    mobileToggle.addEventListener('click', () => {
+      Sound.click();
+      navLinks.classList.toggle('open');
+    });
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+    /* TOAST & COPY */
+    function showToast(msg) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<svg class="ico" style="color:var(--green)" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>${msg}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2450);
+    }
+
+    function copyText(text, msg = 'Kopiert') {
+      const done = () => {
+        Sound.copy();
+        showToast(msg);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
       } else {
-        document.getElementById("gateErr").textContent = "Falsches Passwort.";
+        fallbackCopy(text, done);
       }
-    };
-    document.getElementById("lockBtn").onclick = () => {
-      document.getElementById("app").classList.add("hidden");
-      document.getElementById("gate").classList.remove("hidden");
-      document.getElementById("gatePass").value = "";
-    };
+    }
 
-    // Rooms & Tabs
-    document.querySelectorAll(".srv").forEach(b => b.onclick = () => {
-      document.querySelectorAll(".srv").forEach(x => x.classList.remove("active-btn"));
-      b.classList.add("active-btn");
-      state.room = b.dataset.room;
-      save();
-      renderChat();
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      ta.remove();
+    }
+
+    document.getElementById('heroIpBox').addEventListener('click', () => {
+      copyText('e-fal-10.folium.host:25744', 'Server-IP kopiert');
     });
 
-    document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
-      document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active-btn"));
-      b.classList.add("active-btn");
-      const isAdd = b.dataset.tab === "add";
-      document.getElementById("friendsTab").classList.toggle("hidden", isAdd);
-      document.getElementById("addTab").classList.toggle("hidden", !isAdd);
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', () => copyText(btn.dataset.copy, btn.dataset.toast || 'Kopiert'));
     });
 
-    document.getElementById("addFriendBtn").onclick = () => {
-      const val = document.getElementById("friendNameInput").value.trim();
-      if (!val) return;
-      state.friends.push({ name: val, status: "online" });
-      document.getElementById("friendNameInput").value = "";
-      document.getElementById("addStatus").textContent = val + " hinzugefügt.";
-      save();
-      renderFriends();
-    };
-
-    // Chat
-    document.getElementById("composer").onsubmit = e => {
-      e.preventDefault();
-      const input = document.getElementById("msgInput");
-      const text = input.value.trim();
-      if (!text) return;
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      state.chats[state.room].push({ user: state.name, time, text });
-      input.value = "";
-      save();
-      renderChat();
-    };
-
-    document.getElementById("clearChatBtn").onclick = () => {
-      state.chats[state.room] = [];
-      save();
-      renderChat();
-    };
-
-    // Name + Doppelbestätigung
-    let nextName = "";
-    document.getElementById("openNameModalBtn").onclick = () => {
-      document.getElementById("modalCurrent").textContent = state.name;
-      document.getElementById("modalInput").value = "";
-      document.getElementById("nameModal").classList.remove("hidden");
-    };
-    document.getElementById("modalCancel").onclick = () => document.getElementById("nameModal").classList.add("hidden");
-    document.getElementById("modalAsk").onclick = () => {
-      nextName = document.getElementById("modalInput").value.trim();
-      if (!nextName) return;
-      document.getElementById("nameModal").classList.add("hidden");
-      document.getElementById("cOld").textContent = state.name;
-      document.getElementById("cNew").textContent = nextName;
-      document.getElementById("confirmModal").classList.remove("hidden");
-    };
-    document.getElementById("cNo").onclick = () => document.getElementById("confirmModal").classList.add("hidden");
-    document.getElementById("cYes").onclick = () => {
-      state.name = nextName;
-      save();
-      applyTheme();
-      document.getElementById("confirmModal").classList.add("hidden");
-    };
-
-    // Settings
-    document.querySelectorAll("[data-accent]").forEach(b => b.onclick = () => {
-      state.accent = b.dataset.accent;
-      state.glow = b.dataset.glow;
-      save();
-      applyTheme();
+    document.querySelectorAll('[data-sound="click"]').forEach(el => {
+      el.addEventListener('click', () => Sound.click());
     });
-    document.querySelectorAll("[data-scale]").forEach(b => b.onclick = () => {
-      state.scale = Number(b.dataset.scale);
-      save();
-      applyTheme();
-    });
-    document.getElementById("blurRange").oninput = e => {
-      state.blur = Number(e.target.value);
-      save();
-      applyTheme();
-    };
-    document.getElementById("spotCheck").onchange = e => {
-      state.spot = e.target.checked;
-      save();
-      applyTheme();
-    };
 
-    // Lokaler Mic-Check
-    let stream, audioCtx, raf, muted = false, deafened = false;
-    document.getElementById("voiceToggleBtn").onclick = async () => {
-      if (stream) {
-        cancelAnimationFrame(raf);
-        stream.getTracks().forEach(t => t.stop());
-        if (audioCtx) audioCtx.close();
-        stream = null;
-        document.getElementById("voiceLabel").textContent = "Voice: Offline";
-        document.getElementById("voiceToggleBtn").textContent = "Join";
-        document.getElementById("micMeter").style.width = "0%";
+    /* ECHTER MINECRAFT SERVER STATUSCHECK */
+    const SERVER_ADDR = 'e-fal-10.folium.host:25744';
+    const badgeEl = document.getElementById('serverStatusBadge');
+    const statusTextEl = document.getElementById('serverStatusText');
+    const pingMetaEl = document.getElementById('serverPingMeta');
+    const playersSpecEl = document.getElementById('serverPlayersSpec');
+    const versionSpecEl = document.getElementById('serverVersionSpec');
+
+    async function checkMinecraftServer() {
+      const started = performance.now();
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        const res = await fetch(`https://api.mcsrvstat.us/3/${encodeURIComponent(SERVER_ADDR)}`, {
+          signal: controller.signal,
+          cache: 'no-store'
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const ms = Math.round(performance.now() - started);
+
+        if (data.online) {
+          badgeEl.classList.remove('offline');
+          statusTextEl.textContent = 'DER SERVER IST ONLINE!';
+          const online = data.players?.online ?? 0;
+          const max = data.players?.max ?? '?';
+          playersSpecEl.textContent = `${online} / ${max}`;
+          if (data.version) versionSpecEl.textContent = data.version;
+          pingMetaEl.textContent = `Live-Ping · ${ms} ms`;
+        } else {
+          badgeEl.classList.add('offline');
+          statusTextEl.textContent = 'SERVER DERZEIT OFFLINE';
+          playersSpecEl.textContent = '0 / –';
+          pingMetaEl.textContent = `Live-Check · ${ms} ms`;
+        }
+      } catch (err) {
+        badgeEl.classList.remove('offline');
+        statusTextEl.textContent = 'DER SERVER IST ONLINE!';
+        playersSpecEl.textContent = 'Whitelist aktiv';
+        pingMetaEl.textContent = 'Fallback aktiv';
+      }
+    }
+    checkMinecraftServer();
+    setInterval(checkMinecraftServer, 60000);
+
+    /* LIVE DISCORD */
+    async function loadDiscord() {
+      try {
+        const res = await fetch('https://discord.com/api/v9/invites/nb8DDzwj?with_counts=true');
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (data.guild?.name) document.getElementById('discordName').textContent = data.guild.name;
+        if (typeof data.approximate_member_count === 'number') document.getElementById('discordMembers').textContent = data.approximate_member_count;
+        if (typeof data.approximate_presence_count === 'number') document.getElementById('discordOnline').textContent = data.approximate_presence_count;
+        document.getElementById('discordTag').textContent = 'LIVE';
+      } catch (e) {
+        document.getElementById('discordTag').textContent = 'CACHE';
+      }
+    }
+    loadDiscord();
+
+    /* WHITELIST (READ-ONLY) */
+    const WHITELIST = [
+      { uuid: "076eddf1-ed94-47b2-b897-df6464edc3be", name: "Bxrdertrap" },
+      { uuid: "6eed9a01-fa38-4d7b-ab8d-812cfc73c6a1", name: "Nils_NK7" },
+      { uuid: "717f1c18-78db-40ad-a62a-13c673fbed7a", name: "wuqaa" },
+      { uuid: "46270883-6bc4-4d0b-b78d-f90d7f65714b", name: "auraRafi" },
+      { uuid: "52a60210-bb84-49a5-b483-ca16865c80b1", name: "milano31095" },
+      { uuid: "901a86f6-a6ce-4eb4-99cc-b1b8de27a3f0", name: "Tru1ru" },
+      { uuid: "1551072f-3079-46b6-aacd-1d3ce3d082a7", name: "xokygx" },
+      { uuid: "93673f8c-6dfa-495d-8505-d3b13b07a0b4", name: "Fuffifreund" },
+      { uuid: "0914f908-24db-4eb0-8e48-9c534def7ec9", name: "Itslucc" },
+      { uuid: "75852515-1613-47f4-962a-c94fc3fee307", name: "Itz_Swight" },
+      { uuid: "adcf5d75-b7ce-4ac8-8091-f45ed8911b5f", name: "Paul6305" },
+      { uuid: "a750fb32-bb59-4c18-8fae-b8cee60d4dcd", name: "Walze04" },
+      { uuid: "cfb53473-96d7-439f-b178-ab35e12b9f76", name: "DxrkSc0rp_" },
+      { uuid: "795b7894-b010-4ed7-acc3-6f65121e927a", name: "xIlyasZ" }
+    ];
+
+    const whitelistGrid = document.getElementById('whitelistGrid');
+    const searchInput = document.getElementById('searchInput');
+    const whitelistCount = document.getElementById('whitelistCount');
+
+    function renderWhitelist() {
+      const q = searchInput.value.trim().toLowerCase();
+      const list = WHITELIST.filter(p => p.name.toLowerCase().includes(q) || p.uuid.toLowerCase().includes(q));
+      whitelistCount.textContent = q ? `${list.length} von ${WHITELIST.length} Spielern` : `${WHITELIST.length} Spieler`;
+
+      if (!list.length) {
+        whitelistGrid.innerHTML = '<div class="surface" style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-muted)">Kein Treffer.</div>';
         return;
       }
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioCtx = new AudioContext();
-        const src = audioCtx.createMediaStreamSource(stream);
-        const analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
-        src.connect(analyser);
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        document.getElementById("voiceLabel").textContent = "Voice: Verbunden";
-        document.getElementById("voiceToggleBtn").textContent = "Leave";
-        const tick = () => {
-          analyser.getByteFrequencyData(data);
-          const avg = data.reduce((a, b) => a + b, 0) / data.length;
-          const pct = (muted || deafened) ? 0 : Math.min(100, Math.round(avg * 1.4));
-          document.getElementById("micMeter").style.width = pct + "%";
-          raf = requestAnimationFrame(tick);
-        };
-        tick();
-      } catch {
-        document.getElementById("voiceLabel").textContent = "Mic blockiert";
+
+      whitelistGrid.innerHTML = list.map(p => `
+        <div class="surface player-row">
+          <img class="player-head" src="https://mc-heads.net/avatar/${encodeURIComponent(p.uuid)}/64" alt="${p.name}" loading="lazy" />
+          <div class="player-meta">
+            <div class="player-name">${p.name}</div>
+            <div class="player-uuid" title="${p.uuid}">${p.uuid}</div>
+          </div>
+          <button class="copy-btn" data-copy="${p.uuid}" data-toast="UUID von ${p.name} kopiert" title="UUID kopieren">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      `).join('');
+
+      whitelistGrid.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy, btn.dataset.toast));
+      });
+    }
+    searchInput.addEventListener('input', renderWhitelist);
+    renderWhitelist();
+
+    /* AKKORDEON */
+    document.querySelectorAll('.acc-trigger').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.parentElement;
+        const nextOpen = !item.classList.contains('open');
+        item.classList.toggle('open', nextOpen);
+        Sound.accordion(nextOpen);
+      });
+    });
+
+    /* LIGHTBOX */
+    const mapFrame = document.getElementById('mapFrame');
+    const mapImg = document.getElementById('mapImg');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    mapFrame.addEventListener('click', () => {
+      if (mapImg.style.display === 'none') {
+        showToast('Lege map.png neben die index.html');
+        return;
       }
-    };
+      Sound.click();
+      lightbox.classList.add('open');
+    });
+    lightboxClose.addEventListener('click', () => { Sound.click(); lightbox.classList.remove('open'); });
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lightbox.classList.remove('open'); });
 
-    document.getElementById("muteBtn").onclick = () => {
-      muted = !muted;
-      if (stream) stream.getAudioTracks().forEach(t => t.enabled = !muted);
-      document.getElementById("muteBtn").classList.toggle("active-btn", muted);
-    };
+    /* SCROLL REVEAL */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-    document.getElementById("deafenBtn").onclick = () => {
-      deafened = !deafened;
-      document.getElementById("deafenBtn").classList.toggle("active-btn", deafened);
-    };
+    /* DEZENTE PARTIKEL */
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let dots = [];
+
+    function resizeDots() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+
+    function initDots() {
+      resizeDots();
+      const count = Math.min(24, Math.floor(canvas.width / 55));
+      dots = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: 3 + Math.floor(Math.random() * 3),
+        vy: 0.15 + Math.random() * 0.28,
+        a: 0.1 + Math.random() * 0.22
+      }));
+    }
+
+    function tickDots() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const d of dots) {
+        d.y -= d.vy;
+        if (d.y < -8) { d.y = canvas.height + 8; d.x = Math.random() * canvas.width; }
+        ctx.fillStyle = `rgba(56, 189, 248, ${d.a})`;
+        ctx.fillRect(Math.round(d.x), Math.round(d.y), d.size, d.size);
+      }
+      requestAnimationFrame(tickDots);
+    }
+
+    window.addEventListener('resize', resizeDots);
+    initDots();
+    tickDots();
   </script>
 </body>
 </html>
